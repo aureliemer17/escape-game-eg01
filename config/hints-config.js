@@ -2,8 +2,12 @@
 window.HINTS_CONFIG = {
   2: { hints: ["Il faut d'abord réussir à entrer dans l'ascenseur"] },
   10: {
-    hints: ["Appelez l’ascenseur.", "Si les portes restent fermées, prenez la carte 15."],
-    solution: 2,
+    hints: [
+      "Appelez l’ascenseur.",
+      'Dites "Ascenceur"',
+      "Si les portes restent fermées, prenez la carte 15.",
+    ],
+    solution: 3,
   },
   11: {
     hints: [
