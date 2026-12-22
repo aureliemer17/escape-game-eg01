@@ -33,13 +33,14 @@ Ouvrir http://127.0.0.1:3000/ dans un navigateur récent.
 2. Ouvrir Indice, saisir 11, effacer avec C puis saisir à nouveau 11 et valider avec OK.
 3. Parcourir les indices. Sélectionner Solution, annuler, puis recommencer et confirmer. Fermer avec Échap.
 4. Essayer 99 (aucun indice), puis revenir à l’accueil.
-5. Ouvrir Machine. Tester C, une validation vide puis le numéro inconnu 12. Vérifier que le message se superpose au digicode sans déplacer les touches. Fermer le panneau avec Fermer, Échap ou un clic à l’extérieur. L’écran change de couleur et tremble pendant 280 ms avant que les chiffres disparaissent. Le tremblement est désactivé si la réduction des animations est demandée. La machine 41 indique son indisponibilité. Revenir au pupitre.
+5. Ouvrir Machine. Tester C, une validation vide puis le numéro inconnu 12. Vérifier que le message se superpose au digicode sans déplacer les touches. Fermer le panneau avec Fermer, Échap ou un clic à l’extérieur. L’écran change de couleur et tremble pendant 280 ms avant que les chiffres disparaissent. Le tremblement est désactivé si la réduction des animations est demandée. Revenir au pupitre.
 6. Saisir 10 puis OK. Vérifier que les portes restent fermées quand on appuie sur le bouton d’appel. Activer le micro, autoriser son utilisation et essayer un mot incorrect puis « ascenseur » seul. Réactiver le micro si la session se termine. Vérifier l’ouverture des portes et la carte 15.
 7. Revenir aux machines et relancer la machine 10. Choisir « Sans micro », essayer une mauvaise réponse puis saisir « ascenseur ». Le résultat doit être identique. Revenir aux machines puis à l’accueil.
 8. Ouvrir la machine 11, saisir quelques chiffres et effacer avec C. Essayer 000000 puis vérifier que le clavier accepte une nouvelle tentative. Les fausses pistes 174149 et 131105 affichent chacune un message à fermer avec OK. Saisir le code de la solution de l’indice 11. La sixième touche doit révéler la carte 22. Revenir aux machines puis au pupitre.
 9. Ouvrir la machine 46. Allumer le terminal, essayer un identifiant incorrect puis celui donné par l’indice 46. Vérifier que l’horloge apparaît directement. Vérifier que l’écran ne propose aucun indice. Tester un code incorrect puis le code attendu. Vérifier la référence affichée avec `pages.ordinateur.reference` dans `config/config.js`.
 10. Éteindre et rallumer le terminal. Vérifier que la connexion est de nouveau demandée et que la flèche de retour permet de retrouver l’accueil.
-11. Vérifier dans les outils du navigateur que le stockage local reste inchangé.
+11. Ouvrir la machine 41. Tester une référence incorrecte, fermer le panneau et vérifier que les trois molettes conservent leur position. Composer la référence obtenue sur la machine 46. « Consulter le dossier » doit confirmer que le dossier a été retrouvé. Fermer puis revenir aux machines et à l’accueil.
+12. Vérifier dans les outils du navigateur que le stockage local reste inchangé.
 
 La reconnaissance vocale dépend du navigateur, de ses autorisations et parfois d’un service en ligne. Le navigateur peut transmettre l’audio à ce service. Le jeu ne conserve aucune transcription. La saisie au clavier fonctionne sans microphone.
 
@@ -49,4 +50,6 @@ Dans `config/config.js`, chaque machine possède une URL relative à `jeu/machin
 
 ### Suivi des stories
 
-Pour les prochaines stories, utiliser le numéro attribué par GitHub à l’issue. Par exemple, pour l’issue nº 7, nommer la branche `issue-7`, commencer le titre de la pull request par `#7` et inclure `Closes #7` dans sa description.
+Utiliser le numéro GitHub au début des titres de la story et de la pull request. Pour l’issue nº 10, la branche se nomme `issue-10` et la description de la PR contient `Closes #10`.
+
+Choisir le type GitHub `Feature` pour une user story, `Bug` pour une anomalie et `Task` pour une tâche technique. Classer les issues ouvertes avec une seule étiquette de planification, `Backlog` pour plus tard ou `TODO` pour le sprint en cours et les travaux prévus prochainement.
