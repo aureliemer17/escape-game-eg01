@@ -540,12 +540,29 @@
         }
       }
       #feedback {
+        width: min(90%, 380px);
+        padding: 0;
+        color: #203e30;
+        background: #fff6de;
+        border: 3px solid #b49a65;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px #102a2199;
         text-align: center;
-        color: #fff0d0;
-        margin: 0 0 10px;
+        font-size: 1.2rem;
       }
-      #feedback:empty {
-        display: none;
+      #feedback::backdrop {
+        background: #102a2180;
+      }
+      #feedback form {
+        padding: 24px;
+      }
+      #feedback p {
+        margin: 0 0 20px;
+      }
+      #feedback button {
+        min-height: 44px;
+        padding: 8px 24px;
+        font: bold 1rem Georgia, serif;
       }
     </style>
   </head>
@@ -577,7 +594,6 @@
             <p class="plate">Terminal d’activation</p>
             <label class="screen-label" for="screen">Numéro de la machine</label
             ><output class="screen" id="screen" aria-live="polite"></output>
-            <p id="feedback" role="status"></p>
             <div class="keypad" id="keypad">
               <button class="key" type="button" data-key="1">1</button
               ><button class="key" type="button" data-key="2">2</button
@@ -599,6 +615,12 @@
       </section>
       <a class="home-link" href="../index.html">← Retour à l'accueil</a>
     </main>
+    <dialog id="feedback" aria-labelledby="message">
+      <form method="dialog">
+        <p id="message"></p>
+        <button class="key key--enter" autofocus>Fermer</button>
+      </form>
+    </dialog>
     <script src="../config/config.js"></script>
     <script>
       const machines = window.PUZZLE_CONFIG?.machines;
@@ -613,8 +635,17 @@
       }
 
       const feedback = document.querySelector("#feedback");
+      feedback.addEventListener("click", (event) => {
+        if (event.target === feedback) feedback.close();
+      });
+
+      function showMessage(message) {
+        document.querySelector("#message").textContent = message;
+        feedback.showModal();
+      }
+
       function reject(message) {
-        feedback.textContent = message;
+        showMessage(message);
         // Rejouer le tremblement même après deux validations rapprochées.
         void screen.offsetWidth;
         panel.classList.add("error");
@@ -632,8 +663,8 @@
           window.location.assign(machine.url);
           return;
         }
-        if (!machines) feedback.textContent = "Configuration indisponible.";
-        else if (machine) feedback.textContent = "Machine " + code + " indisponible pour le moment.";
+        if (!machines) showMessage("Configuration indisponible.");
+        else if (machine) showMessage("Machine " + code + " indisponible pour le moment.");
         else {
           reject("Machine " + code + " inconnue.");
           return;
@@ -646,7 +677,6 @@
         if (!key) return;
         window.clearTimeout(resetTimer);
         panel.classList.remove("error");
-        feedback.textContent = "";
         if (key.dataset.clear) {
           code = "";
           render();
