@@ -47,7 +47,7 @@ window.HINTS_CONFIG = {
     solution: 4,
   },
   46: {
-    hints: ["Qui est la directrice ?", "Elle a dû valider votre agrément…", "Login : DELORME"],
+    hints: ["Qui est la directrice ?", "Relisez la fiche de mission", "Login : DELORME"],
     solution: 3,
   },
 };
