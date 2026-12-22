@@ -2,7 +2,7 @@ window.PUZZLE_CONFIG = {
   machines: {
     10: { url: "ascenseur.html", available: true },
     11: { url: "cle.html", available: true },
-    41: { url: "console.html", available: false },
+    41: { url: "console.html", available: true },
     46: { url: "ordinateur.html", available: true },
   },
   pages: {

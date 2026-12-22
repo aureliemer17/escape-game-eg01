@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Machine 41 — Pupitre des archives</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 50% 35%, #7b8879, #46554e);
+        font-family: Georgia, serif;
+        touch-action: manipulation;
+      }
+      main {
+        width: 100%;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 6px;
+      }
+      .title {
+        margin: 0;
+        color: #fff1d2;
+        font: 700 clamp(0.65rem, 2vw, 0.85rem) monospace;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .archive-console {
+        position: relative;
+        container-type: inline-size;
+        border-radius: 8px;
+        box-shadow: 0 12px 32px #17251e66;
+      }
+      .turn,
+      .wheel,
+      .confirm {
+        position: absolute;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+      }
+      .turn,
+      .confirm {
+        cursor: pointer;
+      }
+      .turn:active,
+      .confirm:active {
+        background: #2c160c40;
+      }
+      :focus-visible {
+        outline: 3px solid #fff1bb;
+        outline-offset: 2px;
+      }
+      .wheel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .wheel-value {
+        color: #38230e;
+        font-weight: bold;
+        text-shadow: 0 1px 1px #fff2d0;
+      }
+      .confirm {
+        color: transparent;
+        font-size: 0;
+      }
+      .return-link,
+      dialog button {
+        padding: 9px 17px;
+        border: 1px solid #d6ad64;
+        border-radius: 999px;
+        background: linear-gradient(#e5bf78, #a56c32);
+        color: #27180c;
+        box-shadow: 0 3px 8px #19251c66;
+        font: 700 0.8rem monospace;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      dialog {
+        background: #fff1d2;
+        border: 3px solid #a56c32;
+        border-radius: 12px;
+        color: #38230e;
+        text-align: center;
+        max-width: min(90%, 400px);
+        padding: 24px;
+      }
+      dialog::backdrop {
+        background: #10090099;
+      }
+      dialog button:focus-visible {
+        outline-color: #38230e;
+      }
+      dialog h2 {
+        margin: 0 0 12px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .wheel-value.rolling-up {
+          animation: roll-up 0.22s cubic-bezier(0.2, 0.75, 0.35, 1);
+        }
+        .wheel-value.rolling-down {
+          animation: roll-down 0.22s cubic-bezier(0.2, 0.75, 0.35, 1);
+        }
+        @keyframes roll-up {
+          0% {
+            opacity: 0;
+            transform: translateY(62%);
+          }
+          62% {
+            opacity: 1;
+            transform: translateY(-7%);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes roll-down {
+          0% {
+            opacity: 0;
+            transform: translateY(-62%);
+          }
+          62% {
+            opacity: 1;
+            transform: translateY(7%);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      }
+
+      .archive-console {
+        width: min(calc(100vw - 12px), 1100px, calc((100svh - 84px) * 1.355));
+        aspect-ratio: 920/679;
+        background-size: 100% 100%;
+        background-image: url(../assets/pupitre.webp);
+      }
+      .wheel-value {
+        font-size: clamp(16px, 6.5cqw, 72px);
+      }
+      .turn.turn--up[data-wheel="row"] {
+        left: 22.5%;
+        top: 20.9131%;
+        width: 11.5217%;
+        height: 12.0766%;
+      }
+      .turn.turn--down[data-wheel="row"] {
+        left: 22.5%;
+        top: 57.732%;
+        width: 11.5217%;
+        height: 12.0766%;
+      }
+      .wheel-unit:nth-child(1) .wheel {
+        left: 19.3478%;
+        top: 38.1443%;
+        width: 16.413%;
+        height: 14.7275%;
+      }
+      .turn.turn--up[data-wheel="column"] {
+        left: 44.4565%;
+        top: 20.9131%;
+        width: 11.5217%;
+        height: 12.0766%;
+      }
+      .turn.turn--down[data-wheel="column"] {
+        left: 44.4565%;
+        top: 57.732%;
+        width: 11.5217%;
+        height: 12.0766%;
+      }
+      .wheel-unit:nth-child(2) .wheel {
+        left: 42.2826%;
+        top: 38.1443%;
+        width: 16.413%;
+        height: 14.7275%;
+      }
+      .turn.turn--up[data-wheel="level"] {
+        left: 66.6304%;
+        top: 20.9131%;
+        width: 11.5217%;
+        height: 12.0766%;
+      }
+      .turn.turn--down[data-wheel="level"] {
+        left: 66.6304%;
+        top: 57.732%;
+        width: 11.5217%;
+        height: 12.0766%;
+      }
+      .wheel-unit:nth-child(3) .wheel {
+        left: 64.7826%;
+        top: 38.1443%;
+        width: 16.413%;
+        height: 14.7275%;
+      }
+      .confirm {
+        left: 19.4565%;
+        top: 70.9867%;
+        width: 61.087%;
+        height: 13.1075%;
+      }
+      @media (orientation: portrait) {
+        .archive-console {
+          width: min(calc(100vw - 12px), 1000px, calc((100svh - 84px) * 0.599));
+          aspect-ratio: 920/1536;
+          background-image: url(../assets/pupitre-mobile.webp);
+        }
+        main {
+          justify-content: center;
+        }
+        .turn.turn--up[data-wheel="row"] {
+          left: 22.5%;
+          top: 15.7552%;
+          width: 11.5217%;
+          height: 5.3385%;
+        }
+        .turn.turn--down[data-wheel="row"] {
+          left: 22.5%;
+          top: 32.0312%;
+          width: 11.5217%;
+          height: 5.3385%;
+        }
+        .wheel-unit:nth-child(1) .wheel {
+          left: 19.3478%;
+          top: 23.3724%;
+          width: 16.413%;
+          height: 6.5104%;
+        }
+        .turn.turn--up[data-wheel="column"] {
+          left: 44.4565%;
+          top: 15.7552%;
+          width: 11.5217%;
+          height: 5.3385%;
+        }
+        .turn.turn--down[data-wheel="column"] {
+          left: 44.4565%;
+          top: 32.0312%;
+          width: 11.5217%;
+          height: 5.3385%;
+        }
+        .wheel-unit:nth-child(2) .wheel {
+          left: 42.2826%;
+          top: 23.3724%;
+          width: 16.413%;
+          height: 6.5104%;
+        }
+        .turn.turn--up[data-wheel="level"] {
+          left: 66.6304%;
+          top: 15.7552%;
+          width: 11.5217%;
+          height: 5.3385%;
+        }
+        .turn.turn--down[data-wheel="level"] {
+          left: 66.6304%;
+          top: 32.0312%;
+          width: 11.5217%;
+          height: 5.3385%;
+        }
+        .wheel-unit:nth-child(3) .wheel {
+          left: 64.7826%;
+          top: 23.3724%;
+          width: 16.413%;
+          height: 6.5104%;
+        }
+        .confirm {
+          left: 19.4565%;
+          top: 37.8906%;
+          width: 61.087%;
+          height: 5.7943%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 class="title">Entrepôt documentaire</h1>
+      <section class="archive-console" aria-label="Sélecteur de dossier">
+        <div class="wheel-unit">
+          <button
+            class="turn turn--up"
+            type="button"
+            data-wheel="row"
+            data-step="-1"
+            aria-label="Rangée précédente"
+          ></button>
+          <div class="wheel"><output class="wheel-value" id="row">I</output></div>
+          <button
+            class="turn turn--down"
+            type="button"
+            data-wheel="row"
+            data-step="1"
+            aria-label="Rangée suivante"
+          ></button>
+        </div>
+        <div class="wheel-unit">
+          <button
+            class="turn turn--up"
+            type="button"
+            data-wheel="column"
+            data-step="-1"
+            aria-label="Colonne précédente"
+          ></button>
+          <div class="wheel"><output class="wheel-value" id="column">A</output></div>
+          <button
+            class="turn turn--down"
+            type="button"
+            data-wheel="column"
+            data-step="1"
+            aria-label="Colonne suivante"
+          ></button>
+        </div>
+        <div class="wheel-unit">
+          <button
+            class="turn turn--up"
+            type="button"
+            data-wheel="level"
+            data-step="-1"
+            aria-label="Niveau précédent"
+          ></button>
+          <div class="wheel"><output class="wheel-value" id="level">1</output></div>
+          <button
+            class="turn turn--down"
+            type="button"
+            data-wheel="level"
+            data-step="1"
+            aria-label="Niveau suivant"
+          ></button>
+        </div>
+        <button class="confirm" id="confirm" type="button">Consulter le dossier</button>
+      </section>
+      <a class="return-link" href="machine.html">Retour aux machines</a>
+    </main>
+
+    <dialog aria-labelledby="outcome" aria-describedby="message">
+      <h2 id="outcome"></h2>
+      <p id="message"></p>
+      <form method="dialog"><button autofocus>Fermer</button></form>
+    </dialog>
+    <script src="../config/config.js"></script>
+    <script>
+      const values = {
+        row: ["I", "II", "III", "IV", "V", "VI", "VII"],
+        column: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+        level: ["1", "2", "3", "4", "5", "6", "7", "8"],
+      };
+      const position = { row: 0, column: 0, level: 0 };
+      const dialog = document.querySelector("dialog");
+
+      function render(wheel, step) {
+        const output = document.querySelector(`#${wheel}`);
+        output.classList.remove("rolling-up", "rolling-down");
+        output.textContent = values[wheel][position[wheel]];
+        if (step) {
+          void output.offsetWidth;
+          output.classList.add(step < 0 ? "rolling-up" : "rolling-down");
+        }
+      }
+      document.querySelectorAll(".turn").forEach((button) =>
+        button.addEventListener("click", () => {
+          const wheel = button.dataset.wheel;
+          const step = Number(button.dataset.step);
+          position[wheel] = (position[wheel] + step + values[wheel].length) % values[wheel].length;
+          render(wheel, step);
+        }),
+      );
+      document.querySelector("#confirm").addEventListener("click", () => {
+        const code = `${values.row[position.row]}-${values.column[position.column]}-${values.level[position.level]}`;
+
+        const found = code === window.PUZZLE_CONFIG.pages.ordinateur.reference;
+        document.querySelector("#outcome").textContent = found
+          ? `Dossier ${code} retrouvé`
+          : "Accès refusé";
+        document.querySelector("#message").textContent = found
+          ? ""
+          : "Vérifiez la référence " + code + " et réessayez.";
+        dialog.showModal();
+      });
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    </script>
+  </body>
+</html>
