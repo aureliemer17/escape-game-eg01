@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Machine 10 — L’ascenseur capricieux</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #7b3517;
+        color: #fff4db;
+        font-family: Georgia, serif;
+      }
+      main {
+        height: 100svh;
+        min-height: 320px;
+        position: relative;
+        overflow: hidden;
+      }
+      .scene {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max(100vw, calc(100svh * var(--ratio)));
+        height: max(100svh, calc(100vw / var(--ratio)));
+        background-size: 100% 100%;
+      }
+      .shaft {
+        position: absolute;
+        overflow: hidden;
+        background: linear-gradient(90deg, #241c16, #574538 50%, #241c16);
+        box-shadow: inset 0 0 25px #000;
+        display: grid;
+        place-items: center;
+      }
+      .door {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        background-size: 100% 100%;
+        transition: transform 0.85s cubic-bezier(0.7, 0, 0.2, 1);
+      }
+      .door--left {
+        left: 0;
+      }
+      .door--right {
+        right: 0;
+      }
+      .open .door--left {
+        transform: translateX(-102%);
+      }
+      .open .door--right {
+        transform: translateX(102%);
+      }
+      #card {
+        text-align: center;
+        font:
+          bold clamp(0.85rem, 3vmin, 1.6rem) Arial,
+          sans-serif;
+        letter-spacing: 0.12em;
+        text-shadow: 0 0 10px #f7e6ccaa;
+      }
+      #card strong {
+        display: block;
+        font-size: 2em;
+        margin-top: 0.4em;
+      }
+      .panel {
+        position: absolute;
+      }
+      #call {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        cursor: pointer;
+      }
+      #call::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+      }
+      #call:active {
+        background: #fff3;
+        box-shadow: inset 0 0 8px #24170e;
+      }
+      .open #call {
+        background: #a8f06b33;
+        box-shadow: 0 0 12px #a8f06b;
+      }
+      .scene {
+        --ratio: 1.300743889;
+        background-image: url("../assets/ascenseur/cabine.webp");
+      }
+      .shaft {
+        inset: 25.5047821% 33.3333333% 16.0467588% 41.4215686%;
+      }
+      .door--left {
+        width: 49.5145631%;
+        background-image: url("../assets/ascenseur/gauche.webp");
+      }
+      .door--right {
+        width: 50.4854369%;
+        background-image: url("../assets/ascenseur/droite.webp");
+      }
+      .panel {
+        left: 69.2810458%;
+        top: 45.1647184%;
+        width: 3.5130719%;
+        height: 8.1827843%;
+      }
+      @media (orientation: portrait) {
+        .scene {
+          --ratio: 0.461211477;
+          background-image: url("../assets/ascenseur/cabine-mobile.webp");
+        }
+        .shaft {
+          inset: 28.9054198% 26.9585253% 23.2731137% 26.9585253%;
+        }
+        .door--left {
+          width: 50%;
+          background-image: url("../assets/ascenseur/gauche-mobile.webp");
+        }
+        .door--right {
+          width: 50%;
+          background-image: url("../assets/ascenseur/droite-mobile.webp");
+        }
+        .panel {
+          left: 77.6497696%;
+          top: 44.8459086%;
+          width: 6.4516129%;
+          height: 6.3761955%;
+        }
+      }
+
+      @media (min-aspect-ratio: 19/10), (max-aspect-ratio: 2/5), (max-height: 320px) {
+        .scene {
+          width: 100%;
+          height: 100%;
+        }
+      }
+      .controls,
+      .return {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+      }
+      .controls {
+        top: max(10px, env(safe-area-inset-top));
+        width: 100%;
+      }
+      .return {
+        bottom: max(10px, env(safe-area-inset-bottom));
+        white-space: nowrap;
+      }
+      button:not(#call),
+      .return {
+        display: inline-block;
+        background: linear-gradient(#f9e9bd, #c6a36a);
+        color: #302318;
+        border: 2px solid #8d633f;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font:
+          bold 0.87rem Arial,
+          sans-serif;
+        box-shadow: 2px 3px 0 #523820;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      :focus-visible {
+        outline: 3px solid white;
+        outline-offset: 3px;
+      }
+      #status:not(:empty) {
+        background: #302318ed;
+        color: #fff4db;
+        padding: 6px 10px;
+        margin: 8px auto;
+        width: fit-content;
+        max-width: 95%;
+        border-radius: 6px;
+      }
+      dialog {
+        background: #fff4db;
+        color: #302318;
+        border: 3px solid #8d633f;
+        border-radius: 12px;
+        width: min(90%, 340px);
+        text-align: center;
+      }
+      dialog::backdrop {
+        background: #160e0899;
+      }
+      input {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin: 12px 0;
+        font: inherit;
+      }
+      dialog :focus-visible {
+        outline-color: #874313;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .door {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="scene" aria-label="Ascenseur">
+        <div class="shaft">
+          <div id="card" role="status"></div>
+          <div class="door door--left"></div>
+          <div class="door door--right"></div>
+        </div>
+        <div class="panel"><button id="call" aria-label="Appeler l’ascenseur"></button></div>
+      </section>
+      <div class="controls">
+        <button id="mic">Activer le micro</button>
+        <button id="keyboard">Sans micro</button>
+        <div role="status" id="status"></div>
+      </div>
+      <a class="return" href="machine.html">← Retour aux machines</a>
+    </main>
+    <dialog aria-labelledby="prompt">
+      <form autocomplete="off">
+        <label id="prompt" for="answer">Quel mot voulez-vous prononcer ?</label>
+        <input id="answer" required autofocus spellcheck="false" />
+        <p role="status" id="error"></p>
+        <button type="button" id="cancel">Annuler</button>
+        <button>Valider</button>
+      </form>
+    </dialog>
+    <script src="../config/config.js"></script>
+    <script>
+      const scene = document.querySelector(".scene");
+      const mic = document.querySelector("#mic");
+      const statusText = document.querySelector("#status");
+      const dialog = document.querySelector("dialog");
+      const answer = document.querySelector("#answer");
+      const errorText = document.querySelector("#error");
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let listening = null;
+      let unlocked = false;
+
+      function matches(text) {
+        return (
+          text
+            .trim()
+            .toLowerCase()
+            .replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu, "") === "ascenseur"
+        );
+      }
+
+      function stopListening() {
+        const session = listening;
+        listening = null;
+        mic.textContent = "Activer le micro";
+        statusText.textContent = "";
+        session?.abort();
+      }
+
+      function unlock() {
+        if (unlocked) return;
+        unlocked = true;
+        stopListening();
+        document.querySelector(".controls").hidden = true;
+        const number = document.createElement("strong");
+        number.textContent = window.PUZZLE_CONFIG.pages.ascenseur.unlockCode;
+        document.querySelector("#card").replaceChildren("CARTE", number);
+        scene.classList.add("open");
+        playDoorChime();
+      }
+
+      function unavailable() {
+        stopListening();
+        statusText.textContent = "Micro indisponible. Utilisez « Sans micro ».";
+      }
+
+      mic.addEventListener("click", () => {
+        if (listening) {
+          stopListening();
+          return;
+        }
+        if (!Recognition) {
+          unavailable();
+          return;
+        }
+        try {
+          const session = new Recognition();
+          listening = session;
+          session.lang = "fr-FR";
+          session.continuous = true;
+          session.interimResults = false;
+          mic.textContent = "Arrêter le micro";
+          statusText.textContent = "Activation du micro…";
+          session.onstart = () => {
+            if (listening === session) statusText.textContent = "Écoute en cours…";
+          };
+          session.onresult = (event) => {
+            if (listening !== session) return;
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const result = event.results[i];
+              if (!result.isFinal) continue;
+              if (matches(result[0].transcript)) {
+                unlock();
+                return;
+              }
+              statusText.textContent = "Mot non reconnu. Réessayez.";
+            }
+          };
+          session.onerror = (event) => {
+            if (listening !== session) return;
+            if (event.error === "no-speech") {
+              stopListening();
+              statusText.textContent = "Aucune voix détectée. Réactivez le micro.";
+            } else unavailable();
+          };
+          session.onend = () => {
+            if (listening !== session) return;
+            listening = null;
+            mic.textContent = "Activer le micro";
+            statusText.textContent = "Écoute terminée. Réactivez le micro pour réessayer.";
+          };
+          session.start();
+        } catch {
+          unavailable();
+        }
+      });
+      window.addEventListener("pagehide", stopListening);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopListening();
+      });
+      document.querySelector("#keyboard").addEventListener("click", () => {
+        stopListening();
+        answer.value = "";
+        errorText.textContent = "";
+        dialog.showModal();
+      });
+      document.querySelector("#cancel").addEventListener("click", () => dialog.close());
+      document.querySelector("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (matches(answer.value)) {
+          dialog.close();
+          unlock();
+        } else {
+          errorText.textContent = "Mot non reconnu. Réessayez.";
+          answer.select();
+        }
+      });
+      document.querySelector("#call").addEventListener("click", () => {
+        if (!unlocked) playLockedBuzzer();
+      });
+      scene.addEventListener("click", (event) => {
+        if (!event.target.closest("button")) playPageBuzzer();
+      });
+      function playLockedBuzzer() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const context = new AudioContext();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "square";
+        oscillator.frequency.value = 105;
+        gain.gain.setValueAtTime(0.08, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.22);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.22);
+        oscillator.addEventListener("ended", () => context.close());
+      }
+
+      function playDoorChime() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const context = new AudioContext();
+        const gain = context.createGain();
+        gain.gain.setValueAtTime(0.09, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.75);
+        gain.connect(context.destination);
+        [880, 1320].forEach((frequency, index) => {
+          const oscillator = context.createOscillator();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          oscillator.connect(gain);
+          oscillator.start(context.currentTime + index * 0.12);
+          oscillator.stop(context.currentTime + 0.72);
+        });
+        window.setTimeout(() => context.close(), 800);
+      }
+
+      function playPageBuzzer() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const context = new AudioContext();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "triangle";
+        oscillator.frequency.setValueAtTime(280, context.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(190, context.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.045, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.14);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.14);
+        oscillator.addEventListener("ended", () => context.close());
+      }
+    </script>
+  </body>
+</html>

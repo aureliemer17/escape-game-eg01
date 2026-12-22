@@ -4,7 +4,7 @@ window.HINTS_CONFIG = {
   10: {
     hints: [
       "Appelez l’ascenseur.",
-      'Dites "Ascenceur"',
+      'Dites "ascenseur"',
       "Si les portes restent fermées, prenez la carte 15.",
     ],
     solution: 3,
