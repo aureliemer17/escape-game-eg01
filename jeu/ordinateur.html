@@ -250,9 +250,6 @@
         max-width: min(440px, 52svh);
         justify-self: center;
       }
-      summary {
-        cursor: pointer;
-      }
       #reference {
         font-size: 2rem;
         letter-spacing: 0.15em;
@@ -302,10 +299,6 @@
                     required
                 /></label>
                 <button>Valider le code</button>
-                <details>
-                  <summary>Afficher un indice</summary>
-                  Comptez les segments allumés pour chaque chiffre de l’heure.
-                </details>
                 <p class="error" role="alert"></p>
               </form>
             </div>
@@ -333,7 +326,6 @@
 
       function show(view) {
         for (const section of [login, puzzle, result]) section.hidden = section !== view;
-        document.querySelector("details").open = false;
         for (const form of document.forms) form.reset();
         for (const error of document.querySelectorAll(".error")) error.textContent = "";
         (view.querySelector("input") || view).focus();
