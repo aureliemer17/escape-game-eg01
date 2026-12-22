@@ -33,7 +33,7 @@ Ouvrir http://127.0.0.1:3000/ dans un navigateur récent.
 2. Ouvrir Indice, saisir 11, effacer avec C puis saisir à nouveau 11 et valider avec OK.
 3. Parcourir les indices. Sélectionner Solution, annuler, puis recommencer et confirmer. Fermer avec Échap.
 4. Essayer 99 (aucun indice), puis revenir à l’accueil.
-5. Ouvrir Machine. Tester C, une validation vide, le numéro inconnu 99 puis les numéros 10, 11, 41 et 46. Chaque machine prévue indique son indisponibilité. Revenir au pupitre.
+5. Ouvrir Machine. Tester C, une validation vide puis le numéro inconnu 99. L’écran change de couleur et tremble pendant 280 ms avant que les chiffres disparaissent. Le tremblement est désactivé si la réduction des animations est demandée. Les machines 10, 11, 41 et 46 indiquent leur indisponibilité. Revenir au pupitre.
 6. Vérifier dans les outils du navigateur que le stockage local reste inchangé.
 
 Les huit cartes de `config/hints-config.js` sont provisoires. Chaque numéro renvoie à une liste `hints`. Le champ facultatif `solution` indique la position de la réponse à confirmer, à partir de 1. Les textes sont lisibles dans le fichier public. Leur cohérence avec les futures cartes physiques reste à valider.
@@ -42,4 +42,4 @@ Dans `config/config.js`, chaque machine possède une URL relative à `jeu/machin
 
 ### Suivi des stories
 
-Chaque issue porte un identifiant séquentiel sur cinq chiffres, par exemple `US-00003`. Utiliser cet identifiant comme nom de branche et au début du titre de la pull request. Relier la PR à l’issue avec `Closes #5` en adaptant le numéro GitHub.
+Pour les prochaines stories, utiliser le numéro attribué par GitHub à l’issue. Par exemple, pour l’issue nº 7, nommer la branche `issue-7`, commencer le titre de la pull request par `#7` et inclure `Closes #7` dans sa description.

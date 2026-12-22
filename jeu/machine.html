@@ -606,15 +606,25 @@
       const keypad = document.querySelector("#keypad");
       const panel = document.querySelector(".panel");
       let code = "";
+      let resetTimer;
 
       function render() {
         screen.textContent = code;
       }
 
       const feedback = document.querySelector("#feedback");
+      function reject(message) {
+        feedback.textContent = message;
+        // Rejouer le tremblement même après deux validations rapprochées.
+        void screen.offsetWidth;
+        panel.classList.add("error");
+        code = "";
+        resetTimer = window.setTimeout(render, 280);
+      }
+
       function submit() {
         if (!code) {
-          feedback.textContent = "Saisissez un numéro de machine.";
+          reject("Saisissez un numéro de machine.");
           return;
         }
         const machine = machines?.[code];
@@ -625,8 +635,8 @@
         if (!machines) feedback.textContent = "Configuration indisponible.";
         else if (machine) feedback.textContent = "Machine " + code + " indisponible pour le moment.";
         else {
-          panel.classList.add("error");
-          feedback.textContent = "Machine " + code + " inconnue.";
+          reject("Machine " + code + " inconnue.");
+          return;
         }
         code = "";
         render();
@@ -634,6 +644,7 @@
       keypad.addEventListener("click", (event) => {
         const key = event.target.closest("button");
         if (!key) return;
+        window.clearTimeout(resetTimer);
         panel.classList.remove("error");
         feedback.textContent = "";
         if (key.dataset.clear) {
