@@ -148,17 +148,6 @@
       border-radius: 15px;
     }
 
-    [popover] {
-      background: #fff5df;
-      color: #35291e;
-      border: 1px solid #a17c46;
-      padding: 16px;
-      text-align: center;
-      max-width: 90vw;
-    }
-    [popover]::backdrop {
-      background: #35291e44;
-    }
     @media (max-width: 400px), (max-height: 620px) {
       .status small { font-size: 10px; }
       .status small:last-child { max-width: 14ch; margin: auto; }
@@ -196,11 +185,10 @@
       <strong>S-18</strong>
       <small><span class="dot"></span>Enquête en cours</small>
     </div>
-    <button class="choice" type="button" popovertarget="machine">
+    <a class="choice" href="jeu/machine.html">
       <span class="button"><img src="assets/machine.webp" alt=""></span>
       <span class="label">Machine</span>
-    </button>
+    </a>
   </main>
-  <div popover id="machine">La machine n’est pas encore disponible.</div>
 </body>
 </html>

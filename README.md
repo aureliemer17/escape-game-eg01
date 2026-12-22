@@ -16,7 +16,7 @@ GitHub Issues constitue le Product Backlog. Les ressources graphiques haute rés
 
 [Escape Game — Studio](https://github.com/aureliemer17/escape-game-studio) gère les besoins transverses lorsque leur mutualisation est justifiée.
 
-## Sprint 1 — Accueil et service des indices (M1)
+## Sprint 1 — Accueil, indices et machines (M1)
 
 La page statique fonctionne sans compilation ni dépendance applicative.
 Depuis la racine du dépôt, lancer le serveur de test avec Python 3.
@@ -25,14 +25,21 @@ Depuis la racine du dépôt, lancer le serveur de test avec Python 3.
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Ouvrir http://127.0.0.1:3000/ dans un navigateur récent prenant en charge les fenêtres HTML `popover`.
+Ouvrir http://127.0.0.1:3000/ dans un navigateur récent.
 
 ### Vérification manuelle
 
 1. Vérifier en portrait (320 × 568), en paysage (568 × 320) et sur ordinateur (1366 × 768) que le titre, le cadran et les deux boutons sont visibles sans défilement.
 2. Ouvrir Indice, saisir 11, effacer avec C puis saisir à nouveau 11 et valider avec OK.
 3. Parcourir les indices. Sélectionner Solution, annuler, puis recommencer et confirmer. Fermer avec Échap.
-4. Essayer 99 (aucun indice), puis revenir à l’accueil. Machine affiche encore un message temporaire.
-5. Vérifier dans les outils du navigateur que le stockage local reste inchangé.
+4. Essayer 99 (aucun indice), puis revenir à l’accueil.
+5. Ouvrir Machine. Tester C, une validation vide puis le numéro inconnu 12. Vérifier que le message se superpose au digicode sans déplacer les touches. Fermer le panneau avec Fermer, Échap ou un clic à l’extérieur. L’écran change de couleur et tremble pendant 280 ms avant que les chiffres disparaissent. Le tremblement est désactivé si la réduction des animations est demandée. Les machines 10, 11, 41 et 46 indiquent leur indisponibilité. Revenir au pupitre.
+6. Vérifier dans les outils du navigateur que le stockage local reste inchangé.
 
 Les huit cartes de `config/hints-config.js` sont provisoires. Chaque numéro renvoie à une liste `hints`. Le champ facultatif `solution` indique la position de la réponse à confirmer, à partir de 1. Les textes sont lisibles dans le fichier public. Leur cohérence avec les futures cartes physiques reste à valider.
+
+Dans `config/config.js`, chaque machine possède une URL relative à `jeu/machine.html`. Passer `available` à `true` lorsque la page correspondante est intégrée. Les codes de jeu du bloc `pages` sont publics.
+
+### Suivi des stories
+
+Pour les prochaines stories, utiliser le numéro attribué par GitHub à l’issue. Par exemple, pour l’issue nº 7, nommer la branche `issue-7`, commencer le titre de la pull request par `#7` et inclure `Closes #7` dans sa description.
