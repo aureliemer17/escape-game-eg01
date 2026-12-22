@@ -91,6 +91,7 @@
       margin-right: 5px;
     }
     .choice {
+      text-decoration: none;
       position: relative;
       display: grid;
       justify-items: center;
@@ -186,10 +187,10 @@
   </header>
   <main aria-label="Pupitre de commande">
     <div class="orbit" aria-hidden="true"></div>
-    <button class="choice" type="button" popovertarget="indice">
+    <a class="choice" href="jeu/indices.html">
       <span class="button"><img src="assets/indice.webp" alt=""></span>
       <span class="label">Indice</span>
-    </button>
+    </a>
     <div class="status">
       <small>Procédure</small>
       <strong>S-18</strong>
@@ -200,7 +201,6 @@
       <span class="label">Machine</span>
     </button>
   </main>
-  <div popover id="indice">Les indices ne sont pas encore disponibles.</div>
   <div popover id="machine">La machine n’est pas encore disponible.</div>
 </body>
 </html>
