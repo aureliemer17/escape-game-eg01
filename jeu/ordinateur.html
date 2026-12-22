@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ordinateur des archives — Affaire S-18</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(ellipse at 50% 20%, #54634e, #25362e 55%, #161e19);
+        color: #d9f8cf;
+        font:
+          1rem/1.5 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      main {
+        width: 100%;
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+      }
+      .computer {
+        position: relative;
+        width: min(94vw, 520px, calc((100svh - 88px) * 0.9786));
+        aspect-ratio: 693/708;
+        background: url("../assets/ordinateur/terminal-cabinet.webp") center/100% 100%;
+      }
+      .power,
+      .back {
+        position: absolute;
+        cursor: pointer;
+        padding: 0;
+        border: 0;
+        background: transparent center/contain no-repeat;
+        width: 58px;
+        height: 43px;
+        bottom: 12px;
+        right: 24px;
+      }
+      .power {
+        background-image: url("../assets/ordinateur/terminal-power.webp");
+      }
+      .back {
+        background-image: url("../assets/ordinateur/back-key.webp");
+        right: 98px;
+      }
+      .off .power {
+        left: 74%;
+        top: 67.4%;
+        width: 8.2%;
+        height: 4.7%;
+        background-image: url("../assets/ordinateur/terminal-power-off.webp");
+      }
+      .off .power::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+      }
+      .off .back,
+      .off .screen {
+        display: none;
+      }
+      @media (min-width: 701px) {
+        body {
+          background: #26372c url("../assets/ordinateur/terminal-room.webp") center/cover fixed;
+        }
+        .off {
+          position: fixed;
+          inset: 0;
+          overflow: hidden;
+        }
+        .off .computer {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          width: max(100vw, 177.684svh);
+          aspect-ratio: 1672/941;
+          background: none;
+        }
+        .off .power {
+          left: 58.8%;
+          top: 68.85%;
+          width: 2.75%;
+          height: 3.7%;
+        }
+        .off .home {
+          position: absolute;
+          bottom: 12px;
+        }
+      }
+      @media (min-aspect-ratio: 2/1) and (min-width: 701px) {
+        body:has(.off) {
+          background-position: center 75%;
+        }
+        .off .computer {
+          top: 75%;
+          transform: translate(-50%, -75%);
+        }
+      }
+      main:not(.off) .computer {
+        width: min(94vw, 1100px);
+        aspect-ratio: auto;
+        padding: 20px 26px 72px;
+        background: linear-gradient(145deg, #f1dfb8, #c5ad80 60%, #9e855d);
+        border: 5px solid #a48a61;
+        border-radius: 32px 32px 24px 24px;
+        box-shadow:
+          inset 0 0 0 3px #f4e3bf,
+          0 20px 50px #0008;
+      }
+      .screen {
+        background: repeating-linear-gradient(0deg, #09180e 0 2px, #07130b 2px 5px);
+        box-shadow: inset 0 0 28px #00b34335;
+        min-height: clamp(280px, calc(100svh - 230px), 650px);
+        padding: clamp(16px, 3vw, 32px);
+        border: 12px solid #78694f;
+        border-radius: 24px;
+        color: #a8f78d;
+        text-shadow: 0 0 7px #86e97766;
+        overflow-wrap: anywhere;
+      }
+      .boot {
+        animation: boot 0.55s steps(3, end);
+      }
+      @keyframes boot {
+        from {
+          opacity: 0;
+          transform: scaleY(0.03);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      h1 {
+        font-size: clamp(1.35rem, 4vw, 2.1rem);
+        margin: 0.5em 0;
+        line-height: 1.2;
+      }
+      .terminal-line {
+        color: #92cb83;
+        font-size: 0.8rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+      }
+      form {
+        display: grid;
+        gap: 12px;
+        max-width: 430px;
+      }
+      input {
+        display: block;
+        background: #0a1d10;
+        border: 1px solid #6ca464;
+        color: inherit;
+        font: inherit;
+        padding: 10px;
+        width: 100%;
+        margin-top: 5px;
+        min-width: 0;
+      }
+      form button,
+      .home {
+        background: #183621;
+        border: 1px solid #92c67d;
+        color: #d9f8cf;
+        cursor: pointer;
+        font: 700 0.85rem monospace;
+        letter-spacing: 0.05em;
+        padding: 12px;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      form button:hover {
+        background: #285132;
+      }
+      .error {
+        color: #ffb8a3;
+        margin: 0;
+        min-height: 1.5em;
+      }
+      .home {
+        background: linear-gradient(#e6cc91, #ad8548);
+        color: #302313;
+        border: 1px solid #f1dba8;
+        border-radius: 5px;
+        box-shadow: 0 3px 8px #0006;
+      }
+      :focus-visible {
+        outline: 3px solid #f4d18a;
+        outline-offset: 3px;
+      }
+      @media (max-width: 700px) {
+        main:not(.off) .computer {
+          width: 100%;
+          border: 0;
+          border-radius: 0;
+          padding: 0;
+          background: #07140d;
+        }
+        .screen {
+          border: 0;
+          min-height: 100svh;
+          padding-top: 74px;
+          border-radius: 0;
+        }
+        .power,
+        .back {
+          top: 10px;
+          right: 14px;
+        }
+        .back {
+          left: 14px;
+        }
+        main:not(.off) .home {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot {
+          animation: none;
+        }
+      }
+
+      .challenge {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 24px;
+      }
+      .challenge img {
+        width: 100%;
+        height: auto;
+        max-width: min(440px, 52svh);
+        justify-self: center;
+      }
+      #reference {
+        font-size: 2rem;
+        letter-spacing: 0.15em;
+      }
+      @media (max-width: 600px) {
+        .challenge {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .challenge img {
+          max-width: min(320px, 45svh);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="off">
+      <section class="computer" aria-label="Ordinateur des archives">
+        <div class="screen">
+          <p class="terminal-line">S-18 / Terminal 46 / Archives</p>
+          <section id="login">
+            <h1>LOGIN</h1>
+            <form autocomplete="off">
+              <label>Identifiant<input name="login" spellcheck="false" required /></label>
+              <button>Ouvrir la session</button>
+              <p class="error" role="alert"></p>
+            </form>
+          </section>
+          <section id="puzzle" hidden>
+            <h1>Le code de l’horloge</h1>
+            <div class="challenge">
+              <img
+                src="../assets/ordinateur/horloge.png"
+                width="440"
+                height="440"
+                alt="Horloge à sept segments. 10 h 28 donne 2657. 12 h 36 donne 2556. 20 h 47 donne 5643. 23 h 59 donne quatre chiffres à trouver."
+              />
+              <form autocomplete="off">
+                <label
+                  >Quel sera le code à 23 h 59 ?
+                  <input
+                    name="code"
+                    inputmode="numeric"
+                    pattern="[0-9]{4}"
+                    maxlength="4"
+                    placeholder="4 chiffres"
+                    required
+                /></label>
+                <button>Valider le code</button>
+                <p class="error" role="alert"></p>
+              </form>
+            </div>
+          </section>
+          <section id="result" hidden tabindex="-1">
+            <h1>Accès autorisé</h1>
+            <p>Référence d’archive à noter</p>
+            <strong id="reference"></strong>
+          </section>
+        </div>
+        <button class="back" aria-label="Retour"></button>
+        <button class="power" aria-label="Marche / arrêt" aria-pressed="false"></button>
+      </section>
+      <a class="home" href="../index.html">← Retour à l’accueil</a>
+    </main>
+    <script src="../config/config.js"></script>
+    <script>
+      const config = window.PUZZLE_CONFIG.pages.ordinateur;
+      const main = document.querySelector("main");
+      const screen = document.querySelector(".screen");
+      const power = document.querySelector(".power");
+      const login = document.querySelector("#login");
+      const puzzle = document.querySelector("#puzzle");
+      const result = document.querySelector("#result");
+
+      function show(view) {
+        for (const section of [login, puzzle, result]) section.hidden = section !== view;
+        for (const form of document.forms) form.reset();
+        for (const error of document.querySelectorAll(".error")) error.textContent = "";
+        (view.querySelector("input") || view).focus();
+      }
+
+      power.addEventListener("click", () => {
+        const off = main.classList.toggle("off");
+        power.setAttribute("aria-pressed", String(!off));
+        screen.classList.toggle("boot", !off);
+        if (off) power.focus();
+        else show(login);
+      });
+
+      document.querySelector(".back").addEventListener("click", () => {
+        if (!login.hidden) window.location.assign("../index.html");
+        else show(login);
+      });
+
+      function check(form, expected, message, next) {
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const input = form.querySelector("input");
+          if (input.value.trim().toUpperCase() !== expected) {
+            form.querySelector(".error").textContent = message;
+            input.select();
+            return;
+          }
+          if (next === result) document.querySelector("#reference").textContent = config.reference;
+          show(next);
+        });
+      }
+      check(login.querySelector("form"), config.login, "Identifiant non reconnu.", puzzle);
+      check(puzzle.querySelector("form"), config.answer, "Code incorrect. Réessayez.", result);
+    </script>
+  </body>
+</html>
