@@ -33,8 +33,12 @@ Ouvrir http://127.0.0.1:3000/ dans un navigateur récent.
 2. Ouvrir Indice, saisir 11, effacer avec C puis saisir à nouveau 11 et valider avec OK.
 3. Parcourir les indices. Sélectionner Solution, annuler, puis recommencer et confirmer. Fermer avec Échap.
 4. Essayer 99 (aucun indice), puis revenir à l’accueil.
-5. Ouvrir Machine. Tester C, une validation vide puis le numéro inconnu 12. Vérifier que le message se superpose au digicode sans déplacer les touches. Fermer le panneau avec Fermer, Échap ou un clic à l’extérieur. L’écran change de couleur et tremble pendant 280 ms avant que les chiffres disparaissent. Le tremblement est désactivé si la réduction des animations est demandée. Les machines 10, 11, 41 et 46 indiquent leur indisponibilité. Revenir au pupitre.
-6. Vérifier dans les outils du navigateur que le stockage local reste inchangé.
+5. Ouvrir Machine. Tester C, une validation vide puis le numéro inconnu 12. Vérifier que le message se superpose au digicode sans déplacer les touches. Fermer le panneau avec Fermer, Échap ou un clic à l’extérieur. L’écran change de couleur et tremble pendant 280 ms avant que les chiffres disparaissent. Le tremblement est désactivé si la réduction des animations est demandée. Les machines 11, 41 et 46 indiquent leur indisponibilité. Revenir au pupitre.
+6. Saisir 10 puis OK. Vérifier que les portes restent fermées quand on appuie sur le bouton d’appel. Activer le micro, autoriser son utilisation et essayer un mot incorrect puis « ascenseur » seul. Réactiver le micro si la session se termine. Vérifier l’ouverture des portes et la carte 15.
+7. Revenir aux machines et relancer la machine 10. Choisir « Sans micro », essayer une mauvaise réponse puis saisir « ascenseur ». Le résultat doit être identique. Revenir aux machines puis à l’accueil.
+8. Vérifier dans les outils du navigateur que le stockage local reste inchangé.
+
+La reconnaissance vocale dépend du navigateur, de ses autorisations et parfois d’un service en ligne. Le navigateur peut transmettre l’audio à ce service. Le jeu ne conserve aucune transcription. La saisie au clavier fonctionne sans microphone.
 
 Les huit cartes de `config/hints-config.js` sont provisoires. Chaque numéro renvoie à une liste `hints`. Le champ facultatif `solution` indique la position de la réponse à confirmer, à partir de 1. Les textes sont lisibles dans le fichier public. Leur cohérence avec les futures cartes physiques reste à valider.
 
