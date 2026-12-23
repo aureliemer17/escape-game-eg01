@@ -25,3 +25,58 @@
 - Dépôt public : aucun renseignement personnel, secret, archive historique, document privé ou lien privé.
 - Conserver les ressources graphiques volumineuses, originaux et planches imprimables dans le référentiel documentaire privé.
 - Les archives historiques sont immuables : aucune modification, maintenance ni republication de l'ancien jeu.
+
+# Sobriété des ressources et maîtrise des crédits
+
+## Principes généraux
+
+- Privilégier systématiquement la solution la plus simple et la moins coûteuse permettant de répondre au besoin.
+- Utiliser les ressources existantes avant d'en créer de nouvelles.
+- Distinguer strictement la réflexion, la proposition et l'exécution.
+- Une discussion, une idée ou une proposition ne constitue jamais une autorisation d'exécution.
+- Ne pas élargir spontanément le périmètre d'une demande.
+- Ne pas lancer de traitements supplémentaires uniquement pour améliorer marginalement un résultat déjà satisfaisant.
+
+## Conception narrative et fonctionnelle
+
+- Privilégier les échanges textuels.
+- Valider le scénario, les énigmes, les textes et les mécanismes avant leur réalisation.
+- Ne pas générer d'illustrations pour accompagner une proposition narrative.
+- Ne pas créer de prototype graphique sans demande explicite.
+
+## Génération graphique
+
+- Toute génération ou modification d'image par IA nécessite une confirmation explicite préalable.
+- Présenter d'abord une description textuelle du résultat attendu.
+- Générer une seule image à la fois, sauf autorisation contraire.
+- Réutiliser autant que possible le patrimoine graphique existant.
+- Privilégier les modifications programmatiques pour les textes, numéros, cadres, dimensions et mises en page.
+- Ne pas régénérer une illustration complète pour une correction mineure réalisable autrement.
+- Ne générer les planches finales qu'après validation des cartes individuelles.
+
+## Développement et GitHub
+
+- Limiter les analyses aux fichiers et composants concernés.
+- Éviter les analyses exhaustives du dépôt sans justification.
+- Privilégier les modifications ciblées et les incréments jouables.
+- Ne pas lancer de refactoring non demandé.
+- Ne pas lancer de tâche Codex complexe, de traitement en masse ou de campagne de tests étendue sans confirmation préalable.
+- Une demande de création de User Story n'autorise pas son implémentation.
+
+## Validation des opérations coûteuses
+
+Avant toute opération potentiellement coûteuse, indiquer brièvement :
+
+- L'opération envisagée.
+- Sa justification.
+- Son périmètre.
+- Son coût relatif estimé : faible, moyen ou élevé.
+- L'alternative moins coûteuse, si elle existe.
+
+Attendre ensuite une confirmation explicite de l'utilisateur.
+
+Une autorisation ne concerne que l'opération présentée. Elle ne vaut pas autorisation permanente.
+
+En cas de doute, rester en mode conception textuelle.
+
+Ne jamais inventer une estimation chiffrée de crédits lorsque celle-ci n'est pas disponible.
