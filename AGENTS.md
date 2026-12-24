@@ -80,3 +80,47 @@ Une autorisation ne concerne que l'opération présentée. Elle ne vaut pas auto
 En cas de doute, rester en mode conception textuelle.
 
 Ne jamais inventer une estimation chiffrée de crédits lorsque celle-ci n'est pas disponible.
+
+## Configuration et compatibilité avec une exécution locale
+
+### Exécution du jeu
+
+- Le jeu doit pouvoir fonctionner directement depuis le système de fichiers (`file://`), en ouvrant `index.html`, ainsi que depuis un hébergement HTTP/HTTPS.
+- Aucun serveur local ne doit être nécessaire pour jouer.
+- Ne pas introduire de mécanisme de chargement incompatible avec une exécution locale.
+- Ne pas utiliser `fetch()` pour charger des fichiers de configuration locaux.
+- Ne pas utiliser de modules JavaScript ES Modules (`import`, `export`, `type="module"`) lorsque leur chargement nécessite un serveur HTTP.
+
+### Fichiers de configuration
+
+- Centraliser les configurations fonctionnelles dans le répertoire `config/`.
+- Utiliser des fichiers JavaScript `.js` pour les configurations chargées par le jeu.
+- Déclarer les objets de configuration dans l'espace global `window`.
+- Utiliser des noms explicites en majuscules, avec des underscores.
+- Charger les fichiers de configuration avec des balises `<script src="..."></script>`, avant les scripts qui les utilisent.
+- Séparer les données de configuration de la logique applicative.
+- Ne pas coder en dur dans le HTML ou la logique applicative les codes d'énigmes, destinations, récompenses et autres paramètres fonctionnels configurables.
+- Privilégier un fichier de configuration par domaine fonctionnel cohérent.
+- Réutiliser les conventions et les fichiers existants avant d'en créer de nouveaux.
+
+Exemple :
+
+```javascript
+window.ELEVATOR_DESTINATIONS = {
+  "124": {
+    name: "Bureau de M. Varenne",
+    rewardCard: 33
+  },
+  "321": {
+    name: "Bureau de Mme Rivière",
+    rewardCard: 17
+  }
+};
+```
+
+### Maintenance
+
+- Appliquer ces conventions à toutes les nouvelles fonctionnalités.
+- Ne pas entreprendre de migration systématique ou de refactoring des configurations existantes.
+- Mettre en conformité les composants concernés progressivement, lors de leurs évolutions fonctionnelles.
+- Vérifier la compatibilité avec une ouverture directe depuis `index.html` lors des tests des fonctionnalités concernées.
