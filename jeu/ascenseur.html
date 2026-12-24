@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Machine 10 — L’ascenseur capricieux</title>
+    <script src="game-state.js"></script>
+    <script>
+      function enterElevator() {
+        location.replace("ascenseur-interieur.html");
+      }
+
+      if (EG01GameState.read().ascenseurOuvert) enterElevator();
+    </script>
     <style>
       * {
         box-sizing: border-box;
@@ -55,19 +63,6 @@
       }
       .open .door--right {
         transform: translateX(102%);
-      }
-      #card {
-        text-align: center;
-        font:
-          bold clamp(0.85rem, 3vmin, 1.6rem) Arial,
-          sans-serif;
-        letter-spacing: 0.12em;
-        text-shadow: 0 0 10px #f7e6ccaa;
-      }
-      #card strong {
-        display: block;
-        font-size: 2em;
-        margin-top: 0.4em;
       }
       .panel {
         position: absolute;
@@ -223,7 +218,6 @@
     <main>
       <section class="scene" aria-label="Ascenseur">
         <div class="shaft">
-          <div id="card" role="status"></div>
           <div class="door door--left"></div>
           <div class="door door--right"></div>
         </div>
@@ -245,7 +239,6 @@
         <button>Valider</button>
       </form>
     </dialog>
-    <script src="../config/config.js"></script>
     <script>
       const scene = document.querySelector(".scene");
       const mic = document.querySelector("#mic");
@@ -279,11 +272,20 @@
         unlocked = true;
         stopListening();
         document.querySelector(".controls").hidden = true;
-        const number = document.createElement("strong");
-        number.textContent = window.PUZZLE_CONFIG.pages.ascenseur.unlockCode;
-        document.querySelector("#card").replaceChildren("CARTE", number);
+        EG01GameState.update({ ascenseurOuvert: true });
         scene.classList.add("open");
+        showInterior();
         playDoorChime();
+      }
+
+      async function showInterior() {
+        const doors = scene.getAnimations({ subtree: true });
+        await Promise.allSettled(doors.map((animation) => animation.finished));
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const main = document.querySelector("main");
+          await main.animate({ opacity: [1, 0] }, { duration: 250, fill: "forwards" }).finished;
+        }
+        enterElevator();
       }
 
       function unavailable() {
