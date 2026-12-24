@@ -124,3 +124,27 @@ window.ELEVATOR_DESTINATIONS = {
 - Ne pas entreprendre de migration systématique ou de refactoring des configurations existantes.
 - Mettre en conformité les composants concernés progressivement, lors de leurs évolutions fonctionnelles.
 - Vérifier la compatibilité avec une ouverture directe depuis `index.html` lors des tests des fonctionnalités concernées.
+
+
+## Documentation et capitalisation technique
+
+La documentation doit rester minimale, utile, à jour et non redondante.
+
+Pour chaque User Story :
+
+- Utiliser la GitHub Issue comme référentiel des spécifications fonctionnelles.
+- Documenter les modifications réalisées et les tests manuels dans la Pull Request.
+- Mettre à jour `docs/TECHNICAL.md` uniquement lorsque la story introduit ou modifie un mécanisme technique, une interface réutilisable, une structure de données, un fichier de configuration ou une dépendance entre composants.
+- Documenter les fonctions publiques réutilisables, les fichiers de référence et les modalités d'utilisation des mécanismes techniques.
+- Mettre à jour le README.md uniquement si les modalités de lancement ou l'organisation générale du jeu évoluent.
+- Signaler les nouvelles conventions techniques identifiées afin qu'elles puissent être validées par le Product Owner avant leur intégration dans AGENTS.md.
+
+Ne pas créer de document spécifique à chaque story.
+
+Ne pas dupliquer les spécifications fonctionnelles des GitHub Issues.
+
+Ne pas documenter les détails d'implémentation qui peuvent être compris directement à la lecture du code.
+
+Limiter les mises à jour documentaires au périmètre de la story.
+
+Consulter les sections pertinentes du référentiel technique avant d'explorer les composants existants.
