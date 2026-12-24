@@ -148,6 +148,19 @@
       border-radius: 15px;
     }
 
+    .reset-game {
+      margin: 0 auto;
+      padding: 8px 12px;
+      border: 1px solid #8a7355;
+      border-radius: 5px;
+      background: #fff5df;
+      color: #35291e;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .reset-game:focus-visible { outline: 3px solid #a65d20; outline-offset: 3px; }
+
     @media (max-width: 400px), (max-height: 620px) {
       .status small { font-size: 10px; }
       .status small:last-child { max-width: 14ch; margin: auto; }
@@ -190,5 +203,15 @@
       <span class="label">Machine</span>
     </a>
   </main>
+  <button class="reset-game" id="reset-game" type="button">Réinitialiser la partie</button>
+  <script src="jeu/game-state.js"></script>
+  <script>
+    document.getElementById("reset-game").addEventListener("click", function () {
+      if (window.confirm("Voulez-vous vraiment réinitialiser la partie ? Toute votre progression sera perdue.")) {
+        window.EG01GameState.reset();
+        window.location.reload();
+      }
+    });
+  </script>
 </body>
 </html>
