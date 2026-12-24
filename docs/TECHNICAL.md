@@ -16,15 +16,22 @@ une navigation.
 | Fichier | Objet lu | Page utilisatrice |
 | --- | --- | --- |
 | `config/config.js` | `window.PUZZLE_CONFIG.machines["10"]` | `jeu/machine.html` |
+| `config/config.js` | `window.PUZZLE_CONFIG.pages.boiteACle.entryCode` | `config/destinations.js` (Archives) |
 | `config/destinations.js` | `window.ELEVATOR_DESTINATIONS` | `jeu/ascenseur-interieur.html` |
 
 L’entrée de la machine contient `available` (booléen) et `url` (chemin relatif
 au sélecteur). Les destinations se modifient uniquement dans
 `config/destinations.js`. Chaque clé est une chaîne de trois chiffres pour
-conserver les zéros initiaux. Sa valeur contient `name` (chaîne) et
-`rewardCard` (nombre).
+conserver les zéros initiaux. Sa valeur contient `name` (chaîne),
+`rewardCard` (entier positif) et `access` (`"direct"` pour les bureaux ou
+`"archives"`). Une valeur d’accès absente ou inconnue bloque la destination.
 
-La page intérieure charge ce fichier par `<script src="../config/destinations.js"></script>`
+Pour les archives, `entryCode` est une chaîne de six chiffres qui reprend
+le code de la boîte à clés. L’objet facultatif `hints` associe des chaînes
+de six chiffres à leurs messages. Sans nom, carte ou code valide, la
+destination reste indisponible, même après autorisation.
+
+La page intérieure charge `config/config.js` puis le fichier des destinations par `<script src="../config/destinations.js"></script>`
 avant le script du panneau. Ce chargement direct fonctionne en `file://`.
 Si l’objet est absent, la validation reste désactivée.
 
@@ -52,7 +59,7 @@ d’accès à `localStorage` ou d’écriture ne sont pas interceptées.
 [Issue #20](https://github.com/aureliemer17/escape-game-eg01/issues/20) ·
 `jeu/ascenseur.html` et `jeu/ascenseur-interieur.html`
 
-Le seul champ persistant de la machine est `ascenseurOuvert` (booléen).
+Le booléen `ascenseurOuvert` indique si la machine est ouverte.
 Son absence correspond à l’état fermé. Les deux modes de déverrouillage
 passent par `unlock()`, qui enregistre l’ouverture avant l’animation.
 
@@ -73,3 +80,8 @@ Elle redirige vers l’extérieur si l’état est fermé.
 Le panneau utilise la chaîne saisie comme clé de
 `window.ELEVATOR_DESTINATIONS[code]`. La saisie et la récompense affichée
 restent locales à la page. Aucune visite n’est enregistrée.
+
+Pour les [archives (#22)](https://github.com/aureliemer17/escape-game-eg01/issues/22),
+seul `EG01GameState.read().archivesAutorisees === true` autorise l’accès direct.
+La validation enregistre `EG01GameState.update({ archivesAutorisees: true })`.
+Comme pour l’ouverture de l’ascenseur, `reset()` supprime ce champ.
