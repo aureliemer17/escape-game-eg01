@@ -6,7 +6,6 @@ window.PUZZLE_CONFIG = {
     46: { url: "ordinateur.html", available: true },
   },
   pages: {
-    ascenseur: { unlockCode: "15" },
     boiteACle: { entryCode: "519223", unlockCode: "22" },
     ordinateur: { login: "DELORME", answer: "5556", reference: "I-E-6" },
   },
