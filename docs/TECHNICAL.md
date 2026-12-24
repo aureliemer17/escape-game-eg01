@@ -1,0 +1,75 @@
+# Référentiel technique
+
+## 1. Architecture générale
+
+Le jeu utilise des pages HTML distinctes. Depuis `index.html`, le sélecteur
+`jeu/machine.html` ouvre `jeu/ascenseur.html`, qui donne accès à
+`jeu/ascenseur-interieur.html`.
+
+Les scripts classiques chargés par chaque page exposent leurs objets sur
+`window`. Ces objets sont propres à la page. L’accueil et les deux pages de
+l’ascenseur chargent `jeu/game-state.js` pour retrouver la progression après
+une navigation.
+
+## 2. Configuration du jeu
+
+| Fichier | Objet lu | Page utilisatrice |
+| --- | --- | --- |
+| `config/config.js` | `window.PUZZLE_CONFIG.machines["10"]` | `jeu/machine.html` |
+| `config/destinations.js` | `window.ELEVATOR_DESTINATIONS` | `jeu/ascenseur-interieur.html` |
+
+L’entrée de la machine contient `available` (booléen) et `url` (chemin relatif
+au sélecteur). Les destinations se modifient uniquement dans
+`config/destinations.js`. Chaque clé est une chaîne de trois chiffres pour
+conserver les zéros initiaux. Sa valeur contient `name` (chaîne) et
+`rewardCard` (nombre).
+
+La page intérieure charge ce fichier par `<script src="../config/destinations.js"></script>`
+avant le script du panneau. Ce chargement direct fonctionne en `file://`.
+Si l’objet est absent, la validation reste désactivée.
+
+## 3. Gestion de l’état de partie
+
+[Issue #28](https://github.com/aureliemer17/escape-game-eg01/issues/28) · `jeu/game-state.js`
+
+L’API synchrone `window.EG01GameState` stocke un objet sérialisé en JSON
+dans `localStorage` sous la clé `eg01.gameState`.
+
+| Signature | Effet et valeur renvoyée |
+| --- | --- |
+| `initialState() → Object` | Renvoie un nouvel objet vide sans écrire dans le stockage. |
+| `read() → Object` | Lit la sauvegarde. Renvoie l’état initial si la clé manque, si le JSON est invalide ou si la valeur est nulle, primitive ou un tableau. |
+| `save(state: Object) → Object` | Remplace toute la sauvegarde et renvoie l’objet fourni. |
+| `update(changes: Object) → Object` | Fusionne les propriétés de premier niveau avec l’état lu, enregistre et renvoie le résultat. Un objet imbriqué fourni remplace la valeur précédente. |
+| `reset() → Object` | Supprime la clé et renvoie l’état initial. L’accueil appelle cette méthode après confirmation. |
+
+`save` et `update` refusent les valeurs nulles, les primitives et les tableaux
+avec une `TypeError`. Les champs individuels ne sont pas validés. Les erreurs
+d’accès à `localStorage` ou d’écriture ne sont pas interceptées.
+
+## 4. Machine ascenseur
+
+[Issue #20](https://github.com/aureliemer17/escape-game-eg01/issues/20) ·
+`jeu/ascenseur.html` et `jeu/ascenseur-interieur.html`
+
+Le seul champ persistant de la machine est `ascenseurOuvert` (booléen).
+Son absence correspond à l’état fermé. Les deux modes de déverrouillage
+passent par `unlock()`, qui enregistre l’ouverture avant l’animation.
+
+```js
+window.EG01GameState.update({ ascenseurOuvert: true });
+```
+
+La page extérieure lit ce champ au chargement. Si l’ascenseur est déjà
+ouvert, elle rejoint directement l’intérieur par `location.replace()`.
+À la première ouverture, `showInterior()` attend la fin des animations
+des portes avant le fondu et la navigation. La préférence de réduction
+des animations désactive les transitions des portes et les fondus.
+
+La page intérieure vérifie l’ouverture au chargement et lors de `pageshow`,
+y compris quand le navigateur restaure la page après une réinitialisation.
+Elle redirige vers l’extérieur si l’état est fermé.
+
+Le panneau utilise la chaîne saisie comme clé de
+`window.ELEVATOR_DESTINATIONS[code]`. La saisie et la récompense affichée
+restent locales à la page. Aucune visite n’est enregistrée.
