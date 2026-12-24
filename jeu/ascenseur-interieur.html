@@ -80,13 +80,14 @@
       </section>
       <a href="../index.html">← Retour à l’accueil</a>
     </main>
+    <script src="../config/destinations.js"></script>
     <script>
       const panel = document.querySelector("#panel");
       const reward = document.querySelector("#reward");
       const display = document.querySelector("#display");
       const errorText = document.querySelector("#error");
       const ok = document.querySelector("#ok");
-      let destinations;
+      const destinations = window.ELEVATOR_DESTINATIONS;
       let code = "";
 
       function setCode(value) {
@@ -95,15 +96,7 @@
         ok.disabled = code.length !== 3 || !destinations;
       }
 
-      fetch("../config/destinations.json")
-        .then((response) => response.json())
-        .then((data) => {
-          destinations = data;
-          setCode(code);
-        })
-        .catch(() => {
-          errorText.textContent = "Chargement des destinations impossible.";
-        });
+      if (!destinations) errorText.textContent = "Chargement des destinations impossible.";
 
       document.querySelector("#keypad").addEventListener("click", (event) => {
         if (!event.target.matches("button")) return;
