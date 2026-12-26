@@ -7,8 +7,7 @@ Le jeu utilise des pages HTML distinctes. Depuis `index.html`, le sélecteur
 `jeu/ascenseur-interieur.html`.
 
 Les scripts classiques chargés par chaque page exposent leurs objets sur
-`window`. Ces objets sont propres à la page. L’accueil et les deux pages de
-l’ascenseur chargent `jeu/game-state.js` pour retrouver la progression après
+`window`. Ces objets sont propres à la page. Toutes les pages chargent `jeu/game-state.js` pour retrouver la progression après
 une navigation.
 
 ## 2. Configuration du jeu
@@ -85,3 +84,29 @@ Pour les [archives (#22)](https://github.com/aureliemer17/escape-game-eg01/issue
 seul `EG01GameState.read().archivesAutorisees === true` autorise l’accès direct.
 La validation enregistre `EG01GameState.update({ archivesAutorisees: true })`.
 Comme pour l’ouverture de l’ascenseur, `reset()` supprime ce champ.
+
+## 5. Chronomètre de mission
+
+Chaque écran charge `jeu/timer.css`, puis les scripts classiques
+`jeu/game-state.js` et `config/timer.js` avant `jeu/timer.js` en fin de page.
+`window.TIMER_CONFIG.durationMinutes` fixe la durée des nouvelles parties.
+
+`window.EG01Timer.read()` calcule les valeurs courantes à partir du dernier
+horodatage enregistré dans `EG01GameState.read().timer`. Utiliser cette API
+pour le résultat final. Les durées sont en millisecondes.
+
+- `status` vaut `idle`, `running` ou `paused`.
+- `elapsedMs` mesure le jeu actif, dépassement compris. `pausedMs` et
+  `penaltyMs` comptent séparément les pauses et les pénalités.
+- `remainingMs` est signé. `expired` mémorise la première expiration et
+  `pending` indique que le message reste à fermer.
+
+`EG01Timer.addPenalty(60000)` retire une minute.
+`EG01Timer.setRemaining(1800000)` replace le compteur à 30 minutes sans
+effacer les cumuls ni réarmer l’alerte. Les deux méthodes attendent un
+entier positif ou nul. La réinitialisation de la partie efface le chrono.
+
+Pour un test court, lancer `python3 -m http.server 8000` à la racine et
+ouvrir `http://localhost:8000/`, ou ouvrir directement `index.html`.
+Après START, exécuter `EG01Timer.setRemaining(5000)` dans la console,
+changer de page, fermer l’alerte puis vérifier le dépassement sur l’accueil.

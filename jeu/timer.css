@@ -1,0 +1,45 @@
+#mission-expiry {
+  box-sizing: border-box;
+  width: min(92vw, 460px);
+  margin: auto;
+  padding: clamp(16px, 5vw, 32px);
+  border: 4px double #982318;
+  border-radius: 6px;
+  background: #fff3da;
+  color: #35291e;
+  text-align: center;
+  font: 16px/1.45 ui-monospace, monospace;
+}
+#mission-expiry::backdrop { background: #1d0906db; }
+#mission-expiry strong {
+  display: block;
+  color: #a32012;
+  font: bold clamp(44px, 14vw, 88px)/1 Georgia, serif;
+  transform: rotate(-5deg);
+}
+#mission-expiry h2 { font: bold 24px monospace; color: #851e13; }
+#mission-expiry button {
+  width: auto;
+  height: auto;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 5px;
+  background: #851e13;
+  color: white;
+  font: bold 16px monospace;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mission-expiry.impact[open] { animation: mission-impact .48s ease-out; }
+  #mission-expiry.impact[open]::backdrop { animation: mission-flash .65s ease-out; }
+}
+@keyframes mission-impact {
+  from { transform: scale(.45); }
+  35% { transform: scale(1.05) rotate(-3deg); }
+  60% { transform: translateX(6px) rotate(2deg); }
+  80% { transform: translateX(-4px); }
+}
+@keyframes mission-flash {
+  from { background: #ffb132; }
+  30% { background: #b1200b; }
+}

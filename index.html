@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Affaire S-18 — Bureau de la Majorité</title>
+  <link rel="stylesheet" href="jeu/timer.css">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -78,18 +79,24 @@
     }
     .status strong {
       display: block;
-      font-family: Georgia,serif;
-      font-size: clamp(27px,7vw,44px);
       margin: 5px 0;
+      font-family: inherit;
+      font-size: clamp(22px,6.6vw,40px);
+      overflow-wrap: anywhere;
     }
-    .status .dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      background: #50734b;
-      border-radius: 50%;
-      margin-right: 5px;
+    .status .overtime { color: #aa1813; }
+    .status .paused { font-weight: bold; color: #88420b; }
+    #timer-toggle {
+      cursor: pointer;
+      font: bold 14px monospace;
+      letter-spacing: .1em;
+      padding: 10px 16px;
+      border: 1px solid #b99a65;
+      border-radius: 5px;
+      color: #fff5df;
+      background: #3d3023;
     }
+    #timer-toggle:hover { background: #654623; }
     .choice {
       text-decoration: none;
       position: relative;
@@ -163,8 +170,6 @@
 
     @media (max-width: 400px), (max-height: 620px) {
       .status small { font-size: 10px; }
-      .status small:last-child { max-width: 14ch; margin: auto; }
-      .status strong { font-size: 27px; }
     }
     @media (max-height: 620px) {
       body { padding: 8px 12px; }
@@ -194,9 +199,9 @@
       <span class="label">Indice</span>
     </a>
     <div class="status">
-      <small>Procédure</small>
-      <strong>S-18</strong>
-      <small><span class="dot"></span>Enquête en cours</small>
+      <small id="timer-label">Temps restant</small>
+      <strong id="timer" role="timer" aria-labelledby="timer-label"></strong>
+      <button id="timer-toggle" type="button">START</button>
     </div>
     <a class="choice" href="jeu/machine.html">
       <span class="button"><img src="assets/machine.webp" alt=""></span>
@@ -205,6 +210,8 @@
   </main>
   <button class="reset-game" id="reset-game" type="button">Réinitialiser la partie</button>
   <script src="jeu/game-state.js"></script>
+  <script src="config/timer.js"></script>
+  <script src="jeu/timer.js"></script>
   <script>
     document.getElementById("reset-game").addEventListener("click", function () {
       if (window.confirm("Voulez-vous vraiment réinitialiser la partie ? Toute votre progression sera perdue.")) {
