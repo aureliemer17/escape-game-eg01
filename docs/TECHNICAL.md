@@ -110,3 +110,11 @@ Pour un test court, lancer `python3 -m http.server 8000` à la racine et
 ouvrir `http://localhost:8000/`, ou ouvrir directement `index.html`.
 Après START, exécuter `EG01Timer.setRemaining(5000)` dans la console,
 changer de page, fermer l’alerte puis vérifier le dépassement sur l’accueil.
+
+### Pénalités (#25)
+
+À la validation d’une réponse incorrecte, appeler une seule fois
+`EG01Timer.applyPenalty(element, message)` avec la zone de retour de la
+machine et le texte de l’erreur. La méthode lit `TIMER_CONFIG.penaltySeconds`
+dans `config/timer.js`, appelle `addPenalty`, affiche le message avec la durée
+et joue le signal d’erreur. Le cumul reste dans `timer.penaltyMs`.

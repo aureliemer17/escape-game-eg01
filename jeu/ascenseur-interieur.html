@@ -127,7 +127,7 @@
         const destination = destinations[code];
         setCode("");
         if (!destination) {
-          errorText.textContent = "Destination inconnue";
+          EG01Timer.applyPenalty(errorText, "Destination inconnue.");
           return;
         }
         if (destination.access === "direct") {
@@ -153,9 +153,8 @@
           return;
         }
         const hint = archives.hints?.[code];
-        errorText.textContent = hint || "Code incorrect. Réessayez.";
+        EG01Timer.applyPenalty(errorText, hint || "Code incorrect. Réessayez.");
         setCode("");
-        playSound("error");
       }
 
       if (!destinations) errorText.textContent = "Chargement des destinations impossible.";
@@ -194,20 +193,6 @@
         const context = new AudioContext();
         const gain = context.createGain();
         gain.connect(context.destination);
-
-        if (type === "error") {
-          const oscillator = context.createOscillator();
-          oscillator.type = "square";
-          oscillator.frequency.setValueAtTime(135, context.currentTime);
-          oscillator.frequency.linearRampToValueAtTime(92, context.currentTime + 0.24);
-          gain.gain.setValueAtTime(0.08, context.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.28);
-          oscillator.connect(gain);
-          oscillator.start();
-          oscillator.stop(context.currentTime + 0.28);
-          window.setTimeout(() => context.close(), 330);
-          return;
-        }
 
         if (type === "success") {
           gain.gain.setValueAtTime(0.09, context.currentTime);

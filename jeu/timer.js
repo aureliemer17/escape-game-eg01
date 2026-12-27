@@ -52,6 +52,12 @@
         timer.remainingMs -= ms;
       });
     },
+    applyPenalty(output, message) {
+      const seconds = window.TIMER_CONFIG.penaltySeconds;
+      window.EG01Timer.addPenalty(seconds * 1000);
+      output.textContent = `${message} Pénalité de ${seconds} s.`;
+      playPenaltySound();
+    },
     setRemaining(ms) {
       checkDuration(ms);
       change(timer => { timer.remainingMs = ms; });
@@ -125,6 +131,22 @@
     if (!Context) return;
     audio ??= new Context();
     if (audio.state === "suspended") audio.resume().catch(() => {});
+  }
+
+  function playPenaltySound() {
+    enableAudio();
+    if (!audio) return;
+    const gain = audio.createGain();
+    gain.connect(audio.destination);
+    const oscillator = audio.createOscillator();
+    oscillator.type = "square";
+    oscillator.frequency.setValueAtTime(135, audio.currentTime);
+    oscillator.frequency.linearRampToValueAtTime(92, audio.currentTime + 0.24);
+    gain.gain.setValueAtTime(0.08, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.28);
+    oscillator.connect(gain);
+    oscillator.start();
+    oscillator.stop(audio.currentTime + 0.28);
   }
 
   function boom() {
