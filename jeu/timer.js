@@ -54,9 +54,9 @@
       });
     },
     applyPenalty(output, message) {
-      const seconds = window.TIMER_CONFIG.penaltySeconds;
-      window.EG01Timer.addPenalty(seconds * 1000);
-      output.textContent = `${message} Pénalité de ${seconds} s.`;
+      const minutes = window.TIMER_CONFIG.penaltyMinutes;
+      window.EG01Timer.addPenalty(minutes * 60000);
+      output.textContent = `${message} Pénalité de ${minutes} min.`;
       playPenaltySound();
     },
     setRemaining(ms) {

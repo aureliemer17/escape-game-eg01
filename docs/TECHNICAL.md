@@ -115,7 +115,7 @@ changer de page, fermer l’alerte puis vérifier le dépassement sur l’accuei
 
 À la validation d’une réponse incorrecte, appeler une seule fois
 `EG01Timer.applyPenalty(element, message)` avec la zone de retour de la
-machine et le texte de l’erreur. La méthode lit `TIMER_CONFIG.penaltySeconds`
+machine et le texte de l’erreur. La méthode lit `TIMER_CONFIG.penaltyMinutes` (1 minute par défaut)
 dans `config/timer.js`, appelle `addPenalty`, affiche le message avec la durée
 et joue le signal d’erreur. Le cumul reste dans `timer.penaltyMs`.
 
