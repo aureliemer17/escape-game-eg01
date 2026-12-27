@@ -7,6 +7,13 @@ window.PUZZLE_CONFIG = {
   },
   pages: {
     boiteACle: { entryCode: "519223", unlockCode: "22" },
+    traitement: {
+      symbols: ["●", "▲", "■", "◆", "★", "☀", "☂", "☾", "♠", "♣", "♥", "✚"],
+      combinations: {
+        "S-18": ["▲", "★", "♣"],
+        "S-18.2": ["☾", "■", "♥"],
+      },
+    },
     ordinateur: { login: "DELORME", answer: "5556", reference: "I-E-6" },
   },
 };

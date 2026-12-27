@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Traitement documentaire — Archives</title>
+    <link rel="stylesheet" href="timer.css">
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: #09180e;
+        color: #a8f78d;
+        font: 1rem/1.5 monospace;
+      }
+      main { max-width: 36rem; margin: auto; }
+      h1 { font-size: 1.5rem; }
+      #wheels { display: flex; gap: 1rem; margin: 1rem 0; }
+      #wheels div { display: grid; text-align: center; flex: 1; }
+      output { font: 2rem/1.6 sans-serif; }
+      input { display: block; box-sizing: border-box; width: 100%; }
+      #error { color: #ffb8a3; }
+      input, button {
+        padding: 0.75rem;
+        background: #183621;
+        color: inherit;
+        border: 1px solid;
+        font: inherit;
+      }
+      button:enabled { cursor: pointer; }
+      button:disabled { opacity: 0.6; }
+      a { display: block; margin-top: 2rem; color: inherit; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Traitement documentaire</h1>
+      <p role="status" id="status"></p>
+      <form hidden autocomplete="off">
+        <label>Référence du dossier
+          <input id="reference" spellcheck="false">
+        </label>
+        <p>Reproduisez les trois symboles de gauche à droite.</p>
+        <div id="wheels"></div>
+        <template id="wheel">
+          <div>
+            <button type="button">▲</button>
+            <output></output>
+            <button type="button">▼</button>
+          </div>
+        </template>
+        <p id="error" role="alert"></p>
+        <button type="submit">Identifier</button>
+        <button type="button" id="cancel">Annuler</button>
+      </form>
+      <button id="process" hidden disabled>Traiter le dossier</button>
+      <a href="ascenseur.html">← Retour à l’ascenseur</a>
+    </main>
+    <script src="../config/config.js"></script>
+    <script src="game-state.js"></script>
+    <script src="../config/timer.js"></script>
+    <script src="timer.js"></script>
+    <script>
+      const message = document.querySelector("#status");
+      const button = document.querySelector("#process");
+
+      const form = document.querySelector("form");
+      const reference = document.querySelector("#reference");
+      const error = document.querySelector("#error");
+      const { symbols, combinations } = window.PUZZLE_CONFIG.pages.traitement;
+      const wheels = [];
+      let currentReference = null;
+      let identified = false;
+
+      for (let i = 0; i < 3; i++) {
+        const wheel = document.querySelector("#wheel").content.cloneNode(true);
+        const output = wheel.querySelector("output");
+        wheels.push(output);
+        wheel.querySelectorAll("button").forEach((arrow, index) => {
+          const step = index === 0 ? -1 : 1;
+          arrow.setAttribute("aria-label", `Roue ${i + 1}, symbole ${step < 0 ? "précédent" : "suivant"}`);
+          arrow.addEventListener("click", () => {
+            const position = symbols.indexOf(output.value);
+            output.value = symbols[(position + step + symbols.length) % symbols.length];
+            error.textContent = "";
+          });
+        });
+        document.querySelector("#wheels").append(wheel);
+      }
+
+      function render(reset = false) {
+        const { dossierStatus, dossierReference } = EG01GameState.read();
+        const available = dossierStatus === "RETRIEVED" && Object.hasOwn(combinations, dossierReference);
+        const nextReference = available ? dossierReference : null;
+        if (reset || currentReference !== nextReference) {
+          currentReference = nextReference;
+          identified = false;
+          reference.value = "";
+          for (const wheel of wheels) wheel.value = symbols[0];
+          error.textContent = "";
+        }
+        form.hidden = !available || identified;
+        button.hidden = button.disabled = !identified;
+        if (dossierStatus === "PROCESSED") {
+          message.textContent = "Le dossier a déjà été traité. Il est prêt à être présenté au directeur.";
+        } else if (available) {
+          message.textContent = identified ? "Dossier identifié. Vous pouvez le traiter." : "Identifiez le dossier récupéré.";
+        } else {
+          message.textContent = "Aucun dossier n’est disponible pour traitement.";
+        }
+      }
+
+      reference.addEventListener("input", () => { error.textContent = ""; });
+      document.querySelector("#cancel").addEventListener("click", () => {
+        render(true);
+        reference.focus();
+      });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const entered = reference.value.trim().toUpperCase();
+        render();
+        if (form.hidden) return;
+        const expected = combinations[currentReference];
+        if (entered !== currentReference || !wheels.every((wheel, i) => wheel.value === expected[i])) {
+          EG01Timer.applyPenalty(error, "Référence ou symboles incorrects.");
+          return;
+        }
+        identified = true;
+        render();
+        button.focus();
+      });
+
+      button.addEventListener("click", () => {
+        render();
+        if (!identified) return;
+        EG01GameState.update({ dossierStatus: "PROCESSED" });
+        render();
+      });
+      window.addEventListener("pageshow", () => render(true));
+      window.addEventListener("storage", () => render());
+    </script>
+  </body>
+</html>
