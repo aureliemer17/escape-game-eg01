@@ -53,12 +53,20 @@ dans `localStorage` sous la clé `eg01.gameState`.
 avec une `TypeError`. Les champs individuels ne sont pas validés. Les erreurs
 d’accès à `localStorage` ou d’écriture ne sont pas interceptées.
 
-### Traitement documentaire (#34)
+### Traitement documentaire (#34, #50)
 
 Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via
 `EG01GameState`. Un champ absent, notamment après `reset()`, équivaut à
-`NOT_RETRIEVED`. Seul `RETRIEVED` autorise la mise à jour vers `PROCESSED`
-par `update()`. Le retour passe par `jeu/ascenseur.html` pour respecter
+`NOT_RETRIEVED`. Le retrait (#35) doit fournir ensemble `dossierStatus: "RETRIEVED"`
+et `dossierReference` (chaîne correspondant à une clé de `combinations`).
+
+Dans `config/config.js`, `PUZZLE_CONFIG.pages.traitement.symbols` définit
+la liste ordonnée de symboles distincts des trois roues. `combinations` associe
+chaque référence à trois symboles de cette liste, de gauche à droite.
+L’identification reste locale à la page et expire au changement de dossier
+ou au retour par l’historique. Le traitement revérifie la référence et
+l’état avant `EG01GameState.update({ dossierStatus: "PROCESSED" })`.
+Le retour passe par `jeu/ascenseur.html` pour respecter
 l’état de déverrouillage.
 
 ## 4. Machine ascenseur
