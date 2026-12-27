@@ -110,3 +110,19 @@ Pour un test court, lancer `python3 -m http.server 8000` à la racine et
 ouvrir `http://localhost:8000/`, ou ouvrir directement `index.html`.
 Après START, exécuter `EG01Timer.setRemaining(5000)` dans la console,
 changer de page, fermer l’alerte puis vérifier le dépassement sur l’accueil.
+
+### Pénalités (#25)
+
+À la validation d’une réponse incorrecte, appeler une seule fois
+`EG01Timer.applyPenalty(element, message)` avec la zone de retour de la
+machine et le texte de l’erreur. La méthode lit `TIMER_CONFIG.penaltyMinutes` (1 minute par défaut)
+dans `config/timer.js`, appelle `addPenalty`, affiche le message avec la durée
+et joue le signal d’erreur. Le cumul reste dans `timer.penaltyMs`.
+
+### Accès au jeu (#40)
+
+Sur le pupitre (`html.home`), `timer.js` active les liens `.choice[data-href]`
+uniquement quand le statut est `running`. Les autres écrans restent masqués
+par `timer.css` jusqu’à ce contrôle. Si la partie est arrêtée ou en pause,
+le script renvoie au pupitre, y compris au retour par l’historique ou lors
+d’un changement de l’état dans un autre onglet.

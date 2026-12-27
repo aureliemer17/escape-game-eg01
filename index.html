@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -141,11 +141,15 @@
       white-space: nowrap;
       box-shadow: 0 3px 8px #39240e33;
     }
-    .choice:hover .button {
+    .choice:not([href]) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .choice[href]:hover .button {
       transform: translate(-1px,-1px);
       box-shadow: inset 0 2px 3px rgba(255,255,239,.65),7px 7px 10px rgba(48,24,6,.30),0 0 0 3px #fff4d9;
     }
-    .choice:active .button {
+    .choice[href]:active .button {
       transform: translate(2px,2px);
       box-shadow: inset 0 2px 3px rgba(255,255,239,.45),2px 2px 4px rgba(48,24,6,.22),0 0 0 3px #fff4d9;
     }
@@ -194,7 +198,7 @@
   </header>
   <main aria-label="Pupitre de commande">
     <div class="orbit" aria-hidden="true"></div>
-    <a class="choice" href="jeu/indices.html">
+    <a class="choice" data-href="jeu/indices.html">
       <span class="button"><img src="assets/indice.webp" alt=""></span>
       <span class="label">Indice</span>
     </a>
@@ -203,7 +207,7 @@
       <strong id="timer" role="timer" aria-labelledby="timer-label"></strong>
       <button id="timer-toggle" type="button">START</button>
     </div>
-    <a class="choice" href="jeu/machine.html">
+    <a class="choice" data-href="jeu/machine.html">
       <span class="button"><img src="assets/machine.webp" alt=""></span>
       <span class="label">Machine</span>
     </a>

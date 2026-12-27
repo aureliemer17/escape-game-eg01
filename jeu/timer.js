@@ -5,6 +5,7 @@
   const display = document.getElementById("timer");
   const label = document.getElementById("timer-label");
   const toggle = document.getElementById("timer-toggle");
+  const links = document.querySelectorAll(".choice[data-href]");
   let wakeup;
   let dialog;
   let audio;
@@ -52,6 +53,12 @@
         timer.remainingMs -= ms;
       });
     },
+    applyPenalty(output, message) {
+      const minutes = window.TIMER_CONFIG.penaltyMinutes;
+      window.EG01Timer.addPenalty(minutes * 60000);
+      output.textContent = `${message} Pénalité de ${minutes} min.`;
+      playPenaltySound();
+    },
     setRemaining(ms) {
       checkDuration(ms);
       change(timer => { timer.remainingMs = ms; });
@@ -69,6 +76,20 @@
     const timer = read();
     const running = timer.status === "running";
     const paused = timer.status === "paused";
+    if (!document.documentElement.classList.contains("home")) {
+      document.documentElement.classList.toggle("game-running", running);
+      if (!running) {
+        location.replace("../index.html");
+        return;
+      }
+    } else {
+      for (const link of links) {
+        if (link.getAttribute("aria-disabled") === String(!running)) continue;
+        if (running) link.href = link.dataset.href;
+        else link.removeAttribute("href");
+        link.setAttribute("aria-disabled", String(!running));
+      }
+    }
     if (!timer.expired && timer.status !== "idle" && timer.remainingMs <= 0) {
       timer.expired = true;
       timer.pending = true;
@@ -125,6 +146,22 @@
     if (!Context) return;
     audio ??= new Context();
     if (audio.state === "suspended") audio.resume().catch(() => {});
+  }
+
+  function playPenaltySound() {
+    enableAudio();
+    if (!audio) return;
+    const gain = audio.createGain();
+    gain.connect(audio.destination);
+    const oscillator = audio.createOscillator();
+    oscillator.type = "square";
+    oscillator.frequency.setValueAtTime(135, audio.currentTime);
+    oscillator.frequency.linearRampToValueAtTime(92, audio.currentTime + 0.24);
+    gain.gain.setValueAtTime(0.08, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.28);
+    oscillator.connect(gain);
+    oscillator.start();
+    oscillator.stop(audio.currentTime + 0.28);
   }
 
   function boom() {
