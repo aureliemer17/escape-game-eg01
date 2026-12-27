@@ -53,6 +53,14 @@ dans `localStorage` sous la clé `eg01.gameState`.
 avec une `TypeError`. Les champs individuels ne sont pas validés. Les erreurs
 d’accès à `localStorage` ou d’écriture ne sont pas interceptées.
 
+### Traitement documentaire (#34)
+
+Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via
+`EG01GameState`. Un champ absent, notamment après `reset()`, équivaut à
+`NOT_RETRIEVED`. Seul `RETRIEVED` autorise la mise à jour vers `PROCESSED`
+par `update()`. Le retour passe par `jeu/ascenseur.html` pour respecter
+l’état de déverrouillage.
+
 ## 4. Machine ascenseur
 
 [Issue #20](https://github.com/aureliemer17/escape-game-eg01/issues/20) ·

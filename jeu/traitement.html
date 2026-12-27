@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Traitement documentaire — Archives</title>
+    <link rel="stylesheet" href="timer.css">
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: #09180e;
+        color: #a8f78d;
+        font: 1rem/1.5 monospace;
+      }
+      main { max-width: 36rem; margin: auto; }
+      h1 { font-size: 1.5rem; }
+      button {
+        padding: 0.75rem;
+        background: #183621;
+        color: inherit;
+        border: 1px solid;
+        font: inherit;
+      }
+      button:enabled { cursor: pointer; }
+      button:disabled { opacity: 0.6; }
+      a { display: block; margin-top: 2rem; color: inherit; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Traitement documentaire</h1>
+      <p role="status" id="status"></p>
+      <button id="process" disabled>Traiter le dossier</button>
+      <a href="ascenseur.html">← Retour à l’ascenseur</a>
+    </main>
+    <script src="game-state.js"></script>
+    <script src="../config/timer.js"></script>
+    <script src="timer.js"></script>
+    <script>
+      const message = document.querySelector("#status");
+      const button = document.querySelector("#process");
+
+      function render() {
+        const status = EG01GameState.read().dossierStatus;
+        button.disabled = status !== "RETRIEVED";
+        if (status === "PROCESSED") {
+          message.textContent = "Le dossier a déjà été traité. Il est prêt à être présenté au directeur.";
+        } else if (status === "RETRIEVED") {
+          message.textContent = "Le dossier a été récupéré et attend son traitement.";
+        } else {
+          message.textContent = "Aucun dossier n’est disponible pour traitement.";
+        }
+      }
+
+      button.addEventListener("click", () => {
+        if (EG01GameState.read().dossierStatus === "RETRIEVED") {
+          EG01GameState.update({ dossierStatus: "PROCESSED" });
+        }
+        render();
+      });
+      window.addEventListener("pageshow", render);
+      window.addEventListener("storage", render);
+    </script>
+  </body>
+</html>
