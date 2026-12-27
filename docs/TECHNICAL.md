@@ -62,12 +62,22 @@ exécuter `EG01GameState.update({ dossierStatus: "RETRIEVED" })` avant de
 choisir la destination. Les trois valeurs `NOT_RETRIEVED`, `RETRIEVED` et
 `PROCESSED` servent de clés dans `DIRECTION_DIALOGUES` (`speaker` et `text`).
 
+### Retrait aux archives (#35)
+
+Dans `config/config.js`, `PUZZLE_CONFIG.pages.archives` associe chaque référence
+à un `code` (chaîne de six chiffres), une `rewardCard` (chaîne) et un booléen
+`mission`. Pour un dossier de mission, `jeu/console.html` enregistre la dernière
+référence retirée dans `dossierReference` via `EG01GameState.update` et fait
+passer uniquement `NOT_RETRIEVED` à `RETRIEVED`. La réinitialisation supprime
+la référence. La référence affichée par la machine 46 reste définie dans
+`pages.ordinateur.reference`.
+
 ### Traitement documentaire (#34, #50)
 
 Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via
 `EG01GameState`. Un champ absent, notamment après `reset()`, équivaut à
-`NOT_RETRIEVED`. Le retrait (#35) doit fournir ensemble `dossierStatus: "RETRIEVED"`
-et `dossierReference` (chaîne correspondant à une clé de `combinations`).
+`NOT_RETRIEVED`. Le traitement requiert `RETRIEVED` et une
+`dossierReference` correspondant à une clé de `combinations`.
 
 Dans `config/config.js`, `PUZZLE_CONFIG.pages.traitement.symbols` définit
 la liste ordonnée de symboles distincts des trois roues. `combinations` associe
