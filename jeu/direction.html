@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr" class="direction">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Direction — Bureau du directeur</title>
+    <link rel="stylesheet" href="timer.css">
+    <style>
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #7b3517;
+        color: #fff4db;
+        text-align: center;
+        font: 1.1rem/1.45 Arial, sans-serif;
+      }
+      main { width: min(90%, 32rem); padding: 1rem 0; }
+      h1 { margin: 0; font: bold 1.6rem Georgia, serif; }
+      #bubble {
+        position: relative;
+        margin: 1rem 0 2rem;
+        padding: 1.3rem;
+        background: white;
+        color: #201912;
+        border: 3px solid #201912;
+        border-radius: 2rem;
+        box-shadow: 4px 5px #201912;
+        font-weight: bold;
+      }
+      #bubble::after {
+        content: "";
+        position: absolute;
+        bottom: -16px;
+        left: 18%;
+        width: 25px;
+        height: 25px;
+        background: white;
+        border: solid #201912;
+        border-width: 0 3px 3px 0;
+        transform: skew(-25deg) rotate(45deg);
+      }
+      button, a {
+        padding: 0.75rem 1rem;
+        background: #fff4db;
+        color: #302318;
+        font: inherit;
+        border: 2px solid #302318;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      a { display: inline-block; }
+      @media (prefers-reduced-motion: no-preference) {
+        main { animation: fade-in 250ms; }
+      }
+      @keyframes fade-in { from { opacity: 0; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="scene">
+        <h1 id="speaker"></h1>
+        <p id="bubble"></p>
+        <p id="penalty" role="status"></p>
+        <button id="skip">Afficher tout le texte</button>
+        <button id="next" hidden></button>
+      </section>
+      <section id="resultats" hidden>
+        <h1>Mission accomplie !</h1>
+        <p>Temps de jeu <strong id="elapsed"></strong></p>
+        <p>Pauses <strong id="paused"></strong></p>
+        <p>Pénalités <strong id="penalties"></strong></p>
+        <a href="../index.html">Retour à l’accueil</a>
+      </section>
+    </main>
+    <script src="game-state.js"></script>
+    <script src="../config/timer.js"></script>
+    <script src="../config/direction.js"></script>
+    <script src="timer.js"></script>
+    <script>
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const bubble = document.querySelector("#bubble");
+      const skip = document.querySelector("#skip");
+      const next = document.querySelector("#next");
+      const penalty = document.querySelector("#penalty");
+
+      function showResults() {
+        const timer = EG01Timer.read();
+        if (timer.status !== "finished") return;
+        function duration(ms) {
+          const seconds = Math.floor(ms / 1000);
+          return Math.floor(seconds / 60) + " min " + seconds % 60 + " s";
+        }
+        document.querySelector("#elapsed").textContent = duration(timer.elapsedMs);
+        document.querySelector("#paused").textContent = duration(timer.pausedMs);
+        document.querySelector("#penalties").textContent = duration(timer.penaltyMs);
+        document.querySelector("#scene").hidden = true;
+        document.querySelector("#resultats").hidden = false;
+        history.replaceState(null, "", "#resultats");
+      }
+
+      async function returnToElevator() {
+        next.disabled = true;
+        if (!reducedMotion) {
+          await document.querySelector("main").animate({ opacity: [1, 0] }, { duration: 250, fill: "forwards" }).finished;
+        }
+        location.replace("ascenseur-interieur.html");
+      }
+
+      function showDialogue({ speaker, text }) {
+        document.querySelector("#speaker").textContent = speaker;
+        let index = 0;
+        let interval;
+        function reveal() {
+          clearInterval(interval);
+          bubble.textContent = text;
+          skip.hidden = true;
+          next.hidden = false;
+          if (document.activeElement === skip) next.focus();
+        }
+        skip.addEventListener("click", reveal);
+        if (reducedMotion) return reveal();
+        interval = setInterval(() => {
+          bubble.textContent = text.slice(0, ++index);
+          if (index >= text.length) reveal();
+        }, 30);
+      }
+
+      function enterDirection() {
+        const game = EG01GameState.read();
+        if (game.timer?.status === "finished" && location.hash === "#resultats") return showResults();
+        if (game.timer?.status === "running" && !game.ascenseurOuvert) {
+          location.replace("ascenseur.html");
+          return;
+        }
+        if (game.timer?.status !== "running" && game.timer?.status !== "finished") return;
+        const status = game.dossierStatus;
+        if (status === "PROCESSED") {
+          EG01Timer.finish();
+          next.textContent = "Voir les résultats";
+          next.addEventListener("click", showResults);
+        } else {
+          if (status === "RETRIEVED") {
+            // Une actualisation ne constitue pas une nouvelle visite.
+            if (history.state?.penalty) penalty.textContent = history.state.penalty;
+            else {
+              EG01Timer.applyPenalty(penalty, "Dossier non traité.");
+              history.replaceState({ penalty: penalty.textContent }, "");
+            }
+          }
+          next.textContent = "Retour à l’ascenseur";
+          next.addEventListener("click", returnToElevator);
+        }
+        showDialogue(DIRECTION_DIALOGUES[status] || DIRECTION_DIALOGUES.NOT_RETRIEVED);
+      }
+      enterDirection();
+    </script>
+  </body>
+</html>

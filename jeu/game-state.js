@@ -3,7 +3,7 @@
   "use strict";
 
   const STORAGE_KEY = "eg01.gameState";
-  const INITIAL_STATE = {};
+  const INITIAL_STATE = { dossierStatus: "NOT_RETRIEVED" };
 
   function initialState() {
     return { ...INITIAL_STATE };
@@ -15,7 +15,7 @@
     try {
       const state = JSON.parse(saved);
       return state && typeof state === "object" && !Array.isArray(state)
-        ? state
+        ? { ...INITIAL_STATE, ...state }
         : initialState();
     } catch {
       return initialState();

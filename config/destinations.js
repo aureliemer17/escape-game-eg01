@@ -9,6 +9,10 @@ window.ELEVATOR_DESTINATIONS = {
     "name": "Bureau de Mme Rivière",
     "rewardCard": 17
   },
+  "904": {
+    "access": "direction",
+    "name": "Direction"
+  },
   "903": {
     "access": "archives",
     "name": "Archives",
