@@ -118,3 +118,11 @@ changer de page, fermer l’alerte puis vérifier le dépassement sur l’accuei
 machine et le texte de l’erreur. La méthode lit `TIMER_CONFIG.penaltySeconds`
 dans `config/timer.js`, appelle `addPenalty`, affiche le message avec la durée
 et joue le signal d’erreur. Le cumul reste dans `timer.penaltyMs`.
+
+### Accès au jeu (#40)
+
+Sur le pupitre (`html.home`), `timer.js` active les liens `.choice[data-href]`
+uniquement quand le statut est `running`. Les autres écrans restent masqués
+par `timer.css` jusqu’à ce contrôle. Si la partie est arrêtée ou en pause,
+le script renvoie au pupitre, y compris au retour par l’historique ou lors
+d’un changement de l’état dans un autre onglet.

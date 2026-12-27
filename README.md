@@ -25,7 +25,9 @@ Depuis la racine du dépôt, lancer le serveur de test avec Python 3.
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Ouvrir http://127.0.0.1:3000/ dans un navigateur récent.
+Ouvrir http://127.0.0.1:3000/ dans un navigateur récent ou ouvrir directement `index.html`.
+Appuyer sur START pour accéder aux indices et aux machines. PAUSE suspend la partie
+et bloque ces accès jusqu’à la reprise avec START.
 
 ### Vérification manuelle
 
@@ -35,12 +37,12 @@ Ouvrir http://127.0.0.1:3000/ dans un navigateur récent.
 4. Essayer 99 (aucun indice), puis revenir à l’accueil.
 5. Ouvrir Machine. Tester C, une validation vide puis le numéro inconnu 12. Vérifier que le message se superpose au digicode sans déplacer les touches. Fermer le panneau avec Fermer, Échap ou un clic à l’extérieur. L’écran change de couleur et tremble pendant 280 ms avant que les chiffres disparaissent. Le tremblement est désactivé si la réduction des animations est demandée. Revenir au pupitre.
 6. Saisir 10 puis OK. Vérifier que les portes restent fermées quand on appuie sur le bouton d’appel. Activer le micro, autoriser son utilisation et essayer un mot incorrect puis « ascenseur » seul. Réactiver le micro si la session se termine. Vérifier l’ouverture des portes puis le fondu vers le panneau. Tester C à vide, 04 (OK désactivé), 029 (quatrième chiffre ignoré), C puis 2. Valider 042 et vérifier « Destination inconnue » puis `---`.
-7. Valider 124 (M. Varenne, carte 33), revenir au panneau vide, puis tester 321 (Mme Rivière, carte 17) et à nouveau 124. Actualiser, revenir à l’accueil et relancer la machine 10 après réouverture du navigateur. Vérifier l’accès direct au panneau. À l’accueil, réinitialiser la partie et confirmer. Relancer la machine 10, vérifier les portes fermées, choisir « Sans micro », essayer une mauvaise réponse puis saisir « ascenseur ». Vérifier le même enchaînement qu’au premier déverrouillage.
+7. Valider 124 (M. Varenne, carte 33), revenir au panneau vide, puis tester 321 (Mme Rivière, carte 17) et à nouveau 124. Actualiser, revenir à l’accueil et relancer la machine 10 après réouverture du navigateur. Vérifier l’accès direct au panneau. À l’accueil, réinitialiser la partie et confirmer. Appuyer sur START, relancer la machine 10, vérifier les portes fermées, choisir « Sans micro », essayer une mauvaise réponse puis saisir « ascenseur ». Vérifier le même enchaînement qu’au premier déverrouillage.
 8. Ouvrir la machine 11, saisir quelques chiffres et effacer avec C. Essayer 000000 puis vérifier que le clavier accepte une nouvelle tentative. Les fausses pistes 174149 et 131105 affichent chacune un message à fermer avec OK. Saisir le code de la solution de l’indice 11. La sixième touche doit révéler la carte 22. Revenir aux machines puis au pupitre.
 9. Ouvrir la machine 46. Allumer le terminal, essayer un identifiant incorrect puis celui donné par l’indice 46. Vérifier que l’horloge apparaît directement. Vérifier que l’écran ne propose aucun indice. Tester un code incorrect puis le code attendu. Vérifier la référence affichée avec `pages.ordinateur.reference` dans `config/config.js`.
 10. Éteindre et rallumer le terminal. Vérifier que la connexion est de nouveau demandée et que la flèche de retour permet de retrouver l’accueil.
 11. Ouvrir la machine 41. Tester une référence incorrecte, fermer le panneau et vérifier que les trois molettes conservent leur position. Composer la référence obtenue sur la machine 46. « Consulter le dossier » doit confirmer que le dossier a été retrouvé. Fermer puis revenir aux machines et à l’accueil.
-12. Vérifier dans les outils du navigateur que le stockage local reste inchangé.
+12. Vérifier dans les outils du navigateur que le chronomètre et la progression sont conservés dans `eg01.gameState`.
 
 La reconnaissance vocale dépend du navigateur, de ses autorisations et parfois d’un service en ligne. Le navigateur peut transmettre l’audio à ce service. Le jeu ne conserve aucune transcription. La saisie au clavier fonctionne sans microphone.
 

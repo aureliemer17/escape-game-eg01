@@ -5,6 +5,7 @@
   const display = document.getElementById("timer");
   const label = document.getElementById("timer-label");
   const toggle = document.getElementById("timer-toggle");
+  const links = document.querySelectorAll(".choice[data-href]");
   let wakeup;
   let dialog;
   let audio;
@@ -75,6 +76,20 @@
     const timer = read();
     const running = timer.status === "running";
     const paused = timer.status === "paused";
+    if (!document.documentElement.classList.contains("home")) {
+      document.documentElement.classList.toggle("game-running", running);
+      if (!running) {
+        location.replace("../index.html");
+        return;
+      }
+    } else {
+      for (const link of links) {
+        if (link.getAttribute("aria-disabled") === String(!running)) continue;
+        if (running) link.href = link.dataset.href;
+        else link.removeAttribute("href");
+        link.setAttribute("aria-disabled", String(!running));
+      }
+    }
     if (!timer.expired && timer.status !== "idle" && timer.remainingMs <= 0) {
       timer.expired = true;
       timer.pending = true;

@@ -1,3 +1,6 @@
+/* Masquer les écrans de jeu jusqu’au contrôle du chronomètre. */
+html:not(.home, .game-running) body { display: none; }
+
 #mission-expiry {
   box-sizing: border-box;
   width: min(92vw, 460px);
