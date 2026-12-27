@@ -16,14 +16,15 @@ une navigation.
 | --- | --- | --- |
 | `config/config.js` | `window.PUZZLE_CONFIG.machines["10"]` | `jeu/machine.html` |
 | `config/config.js` | `window.PUZZLE_CONFIG.pages.boiteACle.entryCode` | `config/destinations.js` (Archives) |
+| `config/direction.js` | `window.DIRECTION_DIALOGUES` | `jeu/direction.html` |
 | `config/destinations.js` | `window.ELEVATOR_DESTINATIONS` | `jeu/ascenseur-interieur.html` |
 
 L’entrée de la machine contient `available` (booléen) et `url` (chemin relatif
 au sélecteur). Les destinations se modifient uniquement dans
 `config/destinations.js`. Chaque clé est une chaîne de trois chiffres pour
-conserver les zéros initiaux. Sa valeur contient `name` (chaîne),
-`rewardCard` (entier positif) et `access` (`"direct"` pour les bureaux ou
-`"archives"`). Une valeur d’accès absente ou inconnue bloque la destination.
+conserver les zéros initiaux. Sa valeur contient `name` et `access`. Les bureaux
+(`"direct"`) et les archives (`"archives"`) utilisent aussi `rewardCard` (entier
+positif). L’accès `"direction"` ouvre `jeu/direction.html` sans carte. Une valeur d’accès absente ou inconnue bloque la destination.
 
 Pour les archives, `entryCode` est une chaîne de six chiffres qui reprend
 le code de la boîte à clés. L’objet facultatif `hints` associe des chaînes
@@ -40,10 +41,10 @@ Si l’objet est absent, la validation reste désactivée.
 
 L’API synchrone `window.EG01GameState` stocke un objet sérialisé en JSON
 dans `localStorage` sous la clé `eg01.gameState`.
-
+      
 | Signature | Effet et valeur renvoyée |
 | --- | --- |
-| `initialState() → Object` | Renvoie un nouvel objet vide sans écrire dans le stockage. |
+| `initialState() → Object` | Renvoie un nouvel état avec `dossierStatus: "NOT_RETRIEVED"` sans écrire dans le stockage. |
 | `read() → Object` | Lit la sauvegarde. Renvoie l’état initial si la clé manque, si le JSON est invalide ou si la valeur est nulle, primitive ou un tableau. |
 | `save(state: Object) → Object` | Remplace toute la sauvegarde et renvoie l’objet fourni. |
 | `update(changes: Object) → Object` | Fusionne les propriétés de premier niveau avec l’état lu, enregistre et renvoie le résultat. Un objet imbriqué fourni remplace la valeur précédente. |
@@ -52,6 +53,14 @@ dans `localStorage` sous la clé `eg01.gameState`.
 `save` et `update` refusent les valeurs nulles, les primitives et les tableaux
 avec une `TypeError`. Les champs individuels ne sont pas validés. Les erreurs
 d’accès à `localStorage` ou d’écriture ne sont pas interceptées.
+
+### Dossier et direction (#21)
+
+Les anciennes sauvegardes sans `dossierStatus` reçoivent la valeur initiale
+à la lecture. Pour simuler une étape depuis la console de l’ascenseur,
+exécuter `EG01GameState.update({ dossierStatus: "RETRIEVED" })` avant de
+choisir la destination. Les trois valeurs `NOT_RETRIEVED`, `RETRIEVED` et
+`PROCESSED` servent de clés dans `DIRECTION_DIALOGUES` (`speaker` et `text`).
 
 ### Traitement documentaire (#34, #50)
 
@@ -111,11 +120,17 @@ Chaque écran charge `jeu/timer.css`, puis les scripts classiques
 horodatage enregistré dans `EG01GameState.read().timer`. Utiliser cette API
 pour le résultat final. Les durées sont en millisecondes.
 
-- `status` vaut `idle`, `running` ou `paused`.
+- `status` vaut `idle`, `running` ou `paused` en cours de partie, puis `finished` en cas de victoire.
 - `elapsedMs` mesure le jeu actif, dépassement compris. `pausedMs` et
   `penaltyMs` comptent séparément les pauses et les pénalités.
 - `remainingMs` est signé. `expired` mémorise la première expiration et
   `pending` indique que le message reste à fermer.
+
+À l’entrée en Direction avec un dossier traité, `EG01Timer.finish()`
+enregistre la victoire dans `timer.status` et fige les compteurs. Les appels
+suivants sont sans effet. Seuls le pupitre et la Direction restent accessibles
+jusqu’à la réinitialisation. Le pupitre rouvre le résumé via
+`jeu/direction.html#resultats`.
 
 `EG01Timer.addPenalty(60000)` retire une minute.
 `EG01Timer.setRemaining(1800000)` replace le compteur à 30 minutes sans

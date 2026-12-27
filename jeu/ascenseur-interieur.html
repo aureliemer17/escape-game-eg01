@@ -123,11 +123,20 @@
         document.querySelector("#back").focus();
       }
 
-      function selectDestination() {
+      async function selectDestination() {
         const destination = destinations[code];
         setCode("");
         if (!destination) {
           EG01Timer.applyPenalty(errorText, "Destination inconnue.");
+          return;
+        }
+        if (destination.access === "direction") {
+          const main = document.querySelector("main");
+          main.inert = true;
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            await main.animate({ opacity: [1, 0] }, { duration: 250, fill: "forwards" }).finished;
+          }
+          location.replace("direction.html");
           return;
         }
         if (destination.access === "direct") {

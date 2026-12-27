@@ -21,6 +21,7 @@
       expired: false,
       pending: false,
     };
+    if (timer.status === "finished") return timer;
     const now = Date.now();
     const delta = Math.max(0, now - (timer.updatedAt ?? now));
     if (timer.status === "running") {
@@ -35,6 +36,7 @@
 
   function change(edit) {
     const timer = read();
+    if (timer.status === "finished") return;
     edit(timer);
     state.update({ timer });
     refresh();
@@ -46,6 +48,14 @@
 
   window.EG01Timer = Object.freeze({
     read,
+    finish() {
+      if (state.read().dossierStatus !== "PROCESSED" || read().status !== "running") return;
+      change(timer => {
+        timer.status = "finished";
+        timer.pending = false;
+        timer.expired ||= timer.remainingMs <= 0;
+      });
+    },
     addPenalty(ms) {
       checkDuration(ms);
       change(timer => {
@@ -75,10 +85,12 @@
     clearTimeout(wakeup);
     const timer = read();
     const running = timer.status === "running";
+    const finished = timer.status === "finished";
     const paused = timer.status === "paused";
     if (!document.documentElement.classList.contains("home")) {
-      document.documentElement.classList.toggle("game-running", running);
-      if (!running) {
+      const allowed = running || (finished && document.documentElement.classList.contains("direction"));
+      document.documentElement.classList.toggle("game-running", allowed);
+      if (!allowed) {
         location.replace("../index.html");
         return;
       }
@@ -105,9 +117,9 @@
     if (display) {
       display.textContent = format(timer.remainingMs);
       display.classList.toggle("overtime", timer.remainingMs <= 0);
-      label.textContent = paused ? "En pause" : timer.remainingMs <= 0 ? "Temps dépassé" : "Temps restant";
+      label.textContent = finished ? "Mission accomplie" : paused ? "En pause" : timer.remainingMs <= 0 ? "Temps dépassé" : "Temps restant";
       label.classList.toggle("paused", paused);
-      toggle.textContent = running ? "PAUSE" : "START";
+      toggle.textContent = finished ? "Résultats" : running ? "PAUSE" : "START";
     }
     if (!running) return;
     if (display) {
@@ -182,9 +194,15 @@
 
   window.addEventListener("click", enableAudio, { once: true });
   window.addEventListener("keydown", enableAudio, { once: true });
-  toggle?.addEventListener("click", () => change(timer => {
-    timer.status = timer.status === "running" ? "paused" : "running";
-  }));
+  toggle?.addEventListener("click", () => {
+    if (read().status === "finished") {
+      location.assign("jeu/direction.html#resultats");
+      return;
+    }
+    change(timer => {
+      timer.status = timer.status === "running" ? "paused" : "running";
+    });
+  });
   window.addEventListener("pageshow", refresh);
   window.addEventListener("storage", refresh);
   document.addEventListener("visibilitychange", refresh);
