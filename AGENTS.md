@@ -150,6 +150,7 @@ Les décisions techniques courantes respectant l'architecture existante et le p�
 - Partir de la dernière version disponible de `main`.
 - Utiliser une branche dédiée à l'issue.
 - Privilégier la convention de nommage `issue-XX`, où XX correspond au numéro réel de l'issue.
+- Nommer obligatoirement chaque branche dédiée à une issue selon le format exact `issue-XX`, où XX correspond au numéro réel de l'issue, sans zéro initial; Ne jamais ajouter de préfixe, de suffixe ou de description. Exemple conforme : `issue-39`. Exemples non conformes : `issue-39-catastrophe`, `feature/issue-39`, `issue-039`. Toute dérogation nécessite l'accord explicite du Product Owner.
 - Vérifier si une branche ou une Pull Request existe déjà pour cette issue.
 - Réutiliser la branche et la Pull Request existantes lorsqu'elles correspondent au développement demandé et qu'elles peuvent être reprises sans interférer avec un autre travail en cours.
 - Respecter les branches et mécanismes de travail imposés par l'environnement Codex Cloud.
