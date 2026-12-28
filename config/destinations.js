@@ -12,7 +12,7 @@ window.ELEVATOR_DESTINATIONS = {
   "456": {
     "access": "direct",
     "name": "Salle de pause",
-    "rewardCard": 12 // C012, numéro provisoire avant impression
+    "rewardCard": 23 // C012
   },
   "904": {
     "access": "direction",
