@@ -63,6 +63,28 @@
       const validate = document.querySelector("#validate");
       const result = document.querySelector("output");
       let clearCount = 0;
+      let audio;
+
+      function feedback(button) {
+        button.animate([
+          { backgroundColor: "#f6c563", color: "#19382e" },
+          {},
+        ], 180);
+
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) return;
+        audio ??= new Context();
+        if (audio.state === "suspended") audio.resume().catch(() => {});
+        const tone = audio.createOscillator();
+        const gain = audio.createGain();
+        const now = audio.currentTime;
+        tone.frequency.value = 880;
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        tone.connect(gain).connect(audio.destination);
+        tone.start(now);
+        tone.stop(now + 0.07);
+      }
 
       function interrupt() {
         clearCount = 0;
@@ -83,6 +105,7 @@
       });
 
       clearButton.addEventListener("click", () => {
+        feedback(clearButton);
         clearCount = reference.value || code.value ? 0 : clearCount + 1;
         form.reset();
         result.textContent = "";
@@ -90,12 +113,20 @@
 
       form.addEventListener("submit", event => {
         event.preventDefault();
+        feedback(validate);
         const activate = clearCount === 4 && !reference.value && !code.value;
         interrupt();
         if (activate) {
           reference.maxLength = 6;
           reference.pattern = "[A-Za-z]-[0-9]{2}([.][0-9])?";
           reference.placeholder = "L-NN.N";
+          result.textContent = "Mode étendu activé.";
+          reference.focus();
+          return;
+        }
+
+        if (!reference.value.trim()) {
+          result.textContent = "Saisissez la référence du dossier.";
           reference.focus();
           return;
         }
