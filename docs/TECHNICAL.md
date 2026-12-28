@@ -72,7 +72,7 @@ passer uniquement `NOT_RETRIEVED` à `RETRIEVED`. La réinitialisation supprime
 la référence. La référence affichée par la machine 46 reste définie dans
 `pages.ordinateur.reference`.
 
-### Traitement documentaire (#34, #50)
+### Traitement documentaire (#34, #50, #39)
 
 Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via
 `EG01GameState`. Un champ absent, notamment après `reset()`, équivaut à
@@ -83,8 +83,22 @@ Dans `config/config.js`, `PUZZLE_CONFIG.pages.traitement.symbols` définit
 la liste ordonnée de symboles distincts des trois roues. `combinations` associe
 chaque référence à trois symboles de cette liste, de gauche à droite.
 L’identification reste locale à la page et expire au changement de dossier
-ou au retour par l’historique. Le traitement revérifie la référence et
-l’état avant `EG01GameState.update({ dossierStatus: "PROCESSED" })`.
+ou au retour par l’historique.
+
+Dans le même objet, `operations` ordonne les boutons et `varenne` définit
+la séquence exacte dont le dernier élément valide la saisie. `incident`
+regroupe les textes, la référence destructible et la carte du rapport.
+Le panneau remplace `{dossier}` par la carte des archives pour cette
+référence et `{rapport}` par `incident.rewardCard`.
+
+Le traitement revérifie la référence et l’état avant chaque opération.
+La destruction enregistre en une écriture `dossierDestroyed: true`,
+`dossierStatus: "NOT_RETRIEVED"` et `dossierReference: null`.
+Le booléen, absent avant l’incident et après `reset()`, permet de relire
+les messages et bloque uniquement le retrait de `incident.reference`
+dans `jeu/console.html`. Le raccourci de test vers `PROCESSED` reste
+réservé à un dossier identifié après l’incident.
+
 Le retour passe par `jeu/ascenseur.html` pour respecter
 l’état de déverrouillage.
 

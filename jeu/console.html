@@ -62,6 +62,8 @@
       const clearButton = document.querySelector("#clear");
       const validate = document.querySelector("#validate");
       const result = document.querySelector("output");
+      const { archives, traitement } = PUZZLE_CONFIG.pages;
+      const { incident } = traitement;
       let clearCount = 0;
       let audio;
 
@@ -99,6 +101,12 @@
       });
       window.addEventListener("blur", interrupt);
       window.addEventListener("pagehide", interrupt);
+      window.addEventListener("pagehide", () => { result.textContent = ""; });
+      window.addEventListener("storage", () => {
+        if (reference.value.toUpperCase() === incident.reference && EG01GameState.read().dossierDestroyed) {
+          result.textContent = "";
+        }
+      });
       form.addEventListener("input", () => {
         interrupt();
         result.textContent = "";
@@ -132,15 +140,20 @@
         }
 
         const key = reference.value.toUpperCase();
-        const dossier = PUZZLE_CONFIG.pages.archives[key];
+        const dossier = archives[key];
         if (!form.checkValidity() || dossier?.code !== code.value) {
           EG01Timer.applyPenalty(result, "Référence ou code incorrect.");
           return;
         }
 
+        const state = EG01GameState.read();
+        if (state.dossierDestroyed && key === incident.reference) {
+          result.textContent = incident.unavailable;
+          return;
+        }
         if (dossier.mission) {
           const changes = { dossierReference: key };
-          if (EG01GameState.read().dossierStatus === "NOT_RETRIEVED") {
+          if (state.dossierStatus === "NOT_RETRIEVED") {
             changes.dossierStatus = "RETRIEVED";
           }
           EG01GameState.update(changes);

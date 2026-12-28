@@ -19,6 +19,13 @@
       #wheels div { display: grid; text-align: center; flex: 1; }
       output { font: 2rem/1.6 sans-serif; }
       input { display: block; box-sizing: border-box; width: 100%; }
+      #operations { display: flex; flex-wrap: wrap; gap: .5rem; }
+      #sequence { overflow-wrap: anywhere; }
+      #report, #thought { padding: 1rem; white-space: pre-line; }
+      #report { color: #ffb8a3; border: 2px solid; }
+      #report h2 { margin: 0; }
+      #thought { background: #fff3da; color: #23392f; font: italic 1.15rem/1.5 Georgia, serif; }
+      #review, #process { margin-top: 1rem; }
       #error { color: #ffb8a3; }
       input, button {
         padding: 0.75rem;
@@ -53,7 +60,21 @@
         <button type="submit">Identifier</button>
         <button type="button" id="cancel">Annuler</button>
       </form>
-      <button id="process" hidden disabled>Traiter le dossier</button>
+      <section id="procedure" hidden>
+        <div id="operations"></div>
+        <p id="sequence" role="status"></p>
+        <button id="clear">Effacer la saisie</button>
+        <button id="process" hidden>Traiter le dossier (test)</button>
+      </section>
+      <section id="report" hidden tabindex="-1">
+        <h2></h2>
+        <p></p>
+        <button id="continue">Continuer</button>
+      </section>
+      <p id="thought" hidden tabindex="-1"></p>
+      <button id="retry" hidden>Recommencer la saisie</button>
+      <button id="review" hidden>Relire l’incident</button>
+      <button id="resume" hidden>Revenir au traitement</button>
       <a href="ascenseur.html">← Retour à l’ascenseur</a>
     </main>
     <script src="../config/config.js"></script>
@@ -62,12 +83,28 @@
     <script src="timer.js"></script>
     <script>
       const message = document.querySelector("#status");
-      const button = document.querySelector("#process");
+      const procedure = document.querySelector("#procedure");
+      const controls = document.querySelector("#operations");
+      const sequence = document.querySelector("#sequence");
+      const shortcut = document.querySelector("#process");
+      const report = document.querySelector("#report");
+      const thought = document.querySelector("#thought");
+      const retry = document.querySelector("#retry");
+      const review = document.querySelector("#review");
+      const resume = document.querySelector("#resume");
 
       const form = document.querySelector("form");
       const reference = document.querySelector("#reference");
       const error = document.querySelector("#error");
-      const { symbols, combinations } = window.PUZZLE_CONFIG.pages.traitement;
+      const { archives, traitement } = window.PUZZLE_CONFIG.pages;
+      const { symbols, combinations, operations, varenne, incident } = traitement;
+      report.querySelector("h2").textContent = incident.title;
+      report.querySelector("p").textContent = incident.report
+        .replace("{dossier}", archives[incident.reference].rewardCard)
+        .replace("{rapport}", incident.rewardCard);
+
+      const selected = [];
+      let view = "entry";
       const wheels = [];
       let currentReference = null;
       let identified = false;
@@ -89,22 +126,40 @@
       }
 
       function render(reset = false) {
-        const { dossierStatus, dossierReference } = EG01GameState.read();
-        const available = dossierStatus === "RETRIEVED" && Object.hasOwn(combinations, dossierReference);
+        const { dossierStatus, dossierReference, dossierDestroyed } = EG01GameState.read();
+        const available = dossierStatus === "RETRIEVED" && Object.hasOwn(combinations, dossierReference)
+          && !(dossierDestroyed && dossierReference === incident.reference);
         const nextReference = available ? dossierReference : null;
         if (reset || currentReference !== nextReference) {
+          view = "entry";
+          selected.length = 0;
           currentReference = nextReference;
           identified = false;
           reference.value = "";
           for (const wheel of wheels) wheel.value = symbols[0];
           error.textContent = "";
         }
-        form.hidden = !available || identified;
-        button.hidden = button.disabled = !identified;
+        const awaitingCopy = dossierDestroyed && dossierStatus === "NOT_RETRIEVED";
+        if (awaitingCopy && view === "entry") view = "report";
+        if (!dossierDestroyed && (view === "report" || view === "dialogue")) view = "entry";
+
+        message.hidden = view !== "entry";
+        form.hidden = message.hidden || !available || identified;
+        procedure.hidden = message.hidden || !identified;
+        shortcut.hidden = procedure.hidden || !dossierDestroyed;
+        sequence.textContent = selected.join(" → ");
+        report.hidden = view !== "report";
+        thought.hidden = view !== "dialogue" && view !== "warning";
+        thought.textContent = view === "warning"
+          ? (dossierDestroyed ? incident.warningAfter : incident.warning)
+          : view === "dialogue" ? incident.dialogue : "";
+        retry.hidden = view !== "warning";
+        review.hidden = !dossierDestroyed || (view !== "entry" && view !== "dialogue");
+        resume.hidden = view !== "dialogue" || awaitingCopy;
         if (dossierStatus === "PROCESSED") {
           message.textContent = "Le dossier a déjà été traité. Il est prêt à être présenté au directeur.";
         } else if (available) {
-          message.textContent = identified ? "Dossier identifié. Vous pouvez le traiter." : "Identifiez le dossier récupéré.";
+          message.textContent = identified ? "Dossier identifié. Sélectionnez les opérations dans l’ordre." : "Identifiez le dossier récupéré.";
         } else {
           message.textContent = "Aucun dossier n’est disponible pour traitement.";
         }
@@ -127,12 +182,73 @@
         }
         identified = true;
         render();
-        button.focus();
+        controls.firstElementChild.focus();
       });
 
-      button.addEventListener("click", () => {
+      function choose(operation) {
         render();
-        if (!identified) return;
+        if (procedure.hidden) return;
+        selected.push(operation);
+        sequence.textContent = selected.join(" → ");
+        if (operation !== varenne.at(-1)) return;
+
+        if (selected.length !== varenne.length || !selected.every((step, i) => step === varenne[i])) {
+          sequence.textContent += " — Traitement non effectué. Recommencez la saisie.";
+          selected.length = 0;
+          return;
+        }
+
+        if (currentReference === incident.reference) {
+          EG01GameState.update({
+            dossierDestroyed: true,
+            dossierStatus: "NOT_RETRIEVED",
+            dossierReference: null,
+          });
+          render(true);
+          report.focus();
+        } else {
+          view = "warning";
+          render();
+          thought.focus();
+        }
+      }
+
+      for (const operation of operations) {
+        const button = document.createElement("button");
+        button.textContent = operation;
+        button.addEventListener("click", () => choose(operation));
+        controls.append(button);
+      }
+
+      function restart() {
+        selected.length = 0;
+        view = "entry";
+        render();
+        controls.firstElementChild.focus();
+      }
+
+      document.querySelector("#clear").addEventListener("click", restart);
+      retry.addEventListener("click", restart);
+      review.addEventListener("click", () => {
+        view = "report";
+        render();
+        report.focus();
+      });
+      document.querySelector("#continue").addEventListener("click", () => {
+        view = "dialogue";
+        render();
+        thought.focus();
+      });
+      resume.addEventListener("click", () => {
+        view = "entry";
+        render();
+        if (identified) controls.firstElementChild.focus();
+        else reference.focus();
+      });
+
+      shortcut.addEventListener("click", () => {
+        render();
+        if (shortcut.hidden) return;
         EG01GameState.update({ dossierStatus: "PROCESSED" });
         render();
       });
