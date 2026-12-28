@@ -106,7 +106,7 @@
 
       clearButton.addEventListener("click", () => {
         feedback(clearButton);
-        clearCount = reference.value || code.value ? 0 : clearCount + 1;
+        clearCount += 1;
         form.reset();
         result.textContent = "";
       });
