@@ -22,9 +22,9 @@ une navigation.
 L’entrée de la machine contient `available` (booléen) et `url` (chemin relatif
 au sélecteur). Les destinations se modifient uniquement dans
 `config/destinations.js`. Chaque clé est une chaîne de trois chiffres pour
-conserver les zéros initiaux. Sa valeur contient `name` et `access`. Les bureaux
-(`"direct"`) et les archives (`"archives"`) utilisent aussi `rewardCard` (entier
-positif). L’accès `"direction"` ouvre `jeu/direction.html` sans carte. Une valeur d’accès absente ou inconnue bloque la destination.
+conserver les zéros initiaux. Sa valeur contient `name` et `access`. Les destinations à accès
+direct (`"direct"`, bureaux et salle de pause) et les archives (`"archives"`)
+utilisent aussi `rewardCard` (entier positif). L’accès `"direction"` ouvre `jeu/direction.html` sans carte. Une valeur d’accès absente ou inconnue bloque la destination.
 
 Pour les archives, `entryCode` est une chaîne de six chiffres qui reprend
 le code de la boîte à clés. L’objet facultatif `hints` associe des chaînes
