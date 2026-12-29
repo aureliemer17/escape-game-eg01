@@ -59,6 +59,11 @@ Allons-y. On trouvera peut-être quelqu’un qui pourra nous aider.`,
         "S-18.2": ["☾", "■", "♥"],
       },
     },
-    ordinateur: { login: "DELORME", answer: "5556", reference: "S-18" },
+    ordinateur: {
+      reference: "S-18",
+      recrues: { matricule: "3092", password: null }, // null = mois et année du premier START.
+      delorme: { matricule: "1024", month: "10" },
+      inaugurationYear: "1986",
+    },
   },
 };

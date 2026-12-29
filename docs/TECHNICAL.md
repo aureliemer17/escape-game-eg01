@@ -82,6 +82,29 @@ sans redistribuer sa carte. La réinitialisation supprime aussi la référence a
 La référence affichée par la machine 46 reste définie dans
 `pages.ordinateur.reference`.
 
+### Session du terminal 46 (#47)
+
+Dans `config/config.js`, `PUZZLE_CONFIG.pages.ordinateur` fournit les
+matricules de jeu (`recrues.matricule`, `delorme.matricule`) et les données des
+documents provisoires. Avec `recrues.password: null`, le premier START fixe
+`timer.integrationMonth` au mois local (MMAAAA). Pour une ancienne sauvegarde,
+le chrono déduit le départ de `updatedAt - elapsedMs - pausedMs`.
+Une chaîne MMAAAA fixe permet de remplacer cette date pour le badge et la
+connexion. Le mot de passe de Delorme concatène `delorme.month` (deux chiffres
+des carnets) et `inaugurationYear` (quatre chiffres de la brochure).
+
+Charger `jeu/archives-session.js` après la configuration, l’état et le chrono.
+`EG01Archives.login(matricule, password)` renvoie un booléen et enregistre
+uniquement le compte réussi dans `archivesAccount`. La déconnexion et l’arrêt
+du terminal le mettent à `null`, la réinitialisation le supprime.
+`EG01Archives.canAccess(application)` exige une partie en cours et réserve
+`traitement` aux recrues et `reception` à Delorme. Garder la page masquée
+jusqu’au contrôle, vérifier à nouveau sur `pageshow`, `storage` et avant les
+actions. Ces droits de jeu côté navigateur ne protègent aucune donnée réelle.
+
+Test ciblé sans dépendance depuis la racine avec Node.js 18 ou supérieur
+via `node --test tests/archives-session.test.js`.
+
 ### Traitement documentaire (#34, #50, #39)
 
 Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via

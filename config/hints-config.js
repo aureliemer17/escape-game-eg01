@@ -47,7 +47,11 @@ window.HINTS_CONFIG = {
     solution: 4,
   },
   46: {
-    hints: ["Qui est la directrice ?", "Relisez la fiche de mission", "Login : DELORME"],
+    hints: [
+      "Consultez les documents d’intégration.",
+      "Le matricule figure sur le badge ou dans le trombinoscope.",
+      "Pour les recrues, utilisez le mois et l’année de début de partie (MMAAAA). Pour Delorme, superposez les dessins des quatre carnets et retrouvez l’année dans la brochure.",
+    ],
     solution: 3,
   },
 };

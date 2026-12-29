@@ -40,7 +40,7 @@
     </style>
   </head>
   <body>
-    <main>
+    <main hidden>
       <h1>Traitement documentaire</h1>
       <p role="status" id="status"></p>
       <form hidden autocomplete="off">
@@ -75,12 +75,14 @@
       <button id="retry" hidden>Recommencer la saisie</button>
       <button id="review" hidden>Relire l’incident</button>
       <button id="resume" hidden>Revenir au traitement</button>
+      <a href="ordinateur.html">← Retour au terminal</a>
       <a href="ascenseur.html">← Retour à l’ascenseur</a>
     </main>
     <script src="../config/config.js"></script>
     <script src="game-state.js"></script>
     <script src="../config/timer.js"></script>
     <script src="timer.js"></script>
+    <script src="archives-session.js"></script>
     <script>
       const message = document.querySelector("#status");
       const procedure = document.querySelector("#procedure");
@@ -126,6 +128,12 @@
       }
 
       function render(reset = false) {
+        const main = document.querySelector("main");
+        main.hidden = !EG01Archives.canAccess("traitement");
+        if (main.hidden) {
+          if (EG01Timer.read().status === "running") location.replace("ordinateur.html");
+          return;
+        }
         const { dossierStatus, dossierReference, dossierDestroyed } = EG01GameState.read();
         const available = dossierStatus === "RETRIEVED" && Object.hasOwn(combinations, dossierReference)
           && !(dossierDestroyed && dossierReference === incident.reference);
@@ -174,7 +182,7 @@
         event.preventDefault();
         const entered = reference.value.trim().toUpperCase();
         render();
-        if (form.hidden) return;
+        if (form.closest("[hidden]")) return;
         const expected = combinations[currentReference];
         if (entered !== currentReference || !wheels.every((wheel, i) => wheel.value === expected[i])) {
           EG01Timer.applyPenalty(error, "Référence ou symboles incorrects.");
@@ -187,7 +195,7 @@
 
       function choose(operation) {
         render();
-        if (procedure.hidden) return;
+        if (procedure.closest("[hidden]")) return;
         selected.push(operation);
         sequence.textContent = selected.join(" → ");
         if (operation !== varenne.at(-1)) return;
@@ -248,10 +256,11 @@
 
       shortcut.addEventListener("click", () => {
         render();
-        if (shortcut.hidden) return;
+        if (shortcut.closest("[hidden]")) return;
         EG01GameState.update({ dossierStatus: "PROCESSED" });
         render();
       });
+      window.addEventListener("pagehide", () => { document.querySelector("main").hidden = true; });
       window.addEventListener("pageshow", () => render(true));
       window.addEventListener("storage", () => render());
     </script>
