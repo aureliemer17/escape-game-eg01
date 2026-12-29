@@ -4,6 +4,7 @@ window.PUZZLE_CONFIG = {
     11: { url: "cle.html", available: true },
     41: { url: "console.html", available: true },
     46: { url: "ordinateur.html", available: true },
+    99: { url: "transmission.html", available: true }, // C041
   },
   pages: {
     boiteACle: { entryCode: "519223", unlockCode: "22" },
@@ -68,6 +69,7 @@ Merci de faire une copie du dossier S-18 sous la référence S-18.2 et de dépos
 
 Conservez la fiche de retrait chiffrée dans votre tiroir et joignez la clé de lecture à l’accusé de réception.`,
     },
+    transmission: { rewardCard: 29 }, // C042
     ordinateur: {
       reference: "S-18",
       recrues: { matricule: "3092", password: null }, // null = mois et année du premier START.
