@@ -123,7 +123,7 @@ exécuter `EG01GameState.update({ dossierStatus: "RETRIEVED" })` avant de
 choisir la destination. Les trois valeurs `NOT_RETRIEVED`, `RETRIEVED` et
 `PROCESSED` servent de clés dans `DIRECTION_DIALOGUES` (`speaker` et `text`).
 
-### Retrait aux archives (#35)
+### Retrait aux archives (#35, #70)
 
 Dans `config/config.js`, `PUZZLE_CONFIG.pages.archives` associe chaque référence
 à un `code` (chaîne de six chiffres), une `rewardCard` (chaîne) et un booléen
@@ -131,13 +131,17 @@ Dans `config/config.js`, `PUZZLE_CONFIG.pages.archives` associe chaque référen
 référence retirée dans `dossierReference` via `EG01GameState.update` et fait
 passer uniquement `NOT_RETRIEVED` à `RETRIEVED`.
 
-Le texte facultatif `archives[référence].beforeIncident` suspend le retrait
-après validation du code tant que `dossierDestroyed` ne vaut pas `true`.
-Le dialogue reste local au pupitre et ne modifie pas la sauvegarde.
+Après validation du code, le dialogue facultatif `archives[référence].beforeIncident`
+suspend le retrait sans pénalité tant que `dossierDestroyed` ne vaut pas `true`.
+La transmission ne conditionne pas le retrait.
+
+Le pupitre autorise un seul dossier de mission à la fois. Un nouveau retrait
+ne peut remplacer ni le dossier actif ni celui déjà traité. La saisie étendue
+reste locale à la page et requiert quatre appuis sur C à vide puis Valider.
 
 Le tableau `withdrawnReferences` conserve les références
 déjà retirées jusqu’à `reset()`. Pour les anciennes sauvegardes, la dernière
-référence connue sert d’historique initial. Pour les sauvegardes antérieures au dialogue,
+référence connue sert d’historique initial. Pour les anciennes parties avec deux retraits,
 ressaisir une copie déjà détenue après destruction de l’original la réactive
 sans redistribuer sa carte. La réinitialisation supprime aussi la référence active.
 La référence affichée par la machine C024 reste définie dans
@@ -194,7 +198,7 @@ dossiers reste indépendant de cet état.
 
 Test ciblé avec `node --test tests/transmission.test.js tests/archive-message.test.js`.
 
-### Traitement documentaire (#34, #50, #39)
+### Traitement documentaire (#34, #50, #39, #70)
 
 Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via
 `EG01GameState`. Un champ absent, notamment après `reset()`, équivaut à
@@ -207,8 +211,9 @@ chaque référence à trois symboles de cette liste, de gauche à droite.
 L’identification reste locale à la page et expire au changement de dossier
 ou au retour par l’historique.
 
-Dans le même objet, `operations` ordonne les boutons et `varenne` définit
-la séquence exacte dont le dernier élément valide la saisie. `incident`
+Dans le même objet, `operations` ordonne les boutons et les tableaux `varenne`
+et `riviere` définissent les séquences exactes. Leur dernière opération
+commune déclenche la validation. `incident`
 regroupe les textes, la référence destructible et la carte du rapport.
 Le panneau remplace `{dossier}` par la carte des archives pour cette
 référence et `{rapport}` par le numéro de `incident.rewardCard`.
@@ -220,8 +225,12 @@ La destruction enregistre en une écriture `dossierDestroyed: true`,
 `dossierStatus: "NOT_RETRIEVED"` et `dossierReference: null`.
 Le booléen, absent avant l’incident et après `reset()`, permet de relire
 les messages et bloque uniquement le retrait de `incident.reference`
-dans `jeu/console.html`. Le raccourci de test vers `PROCESSED` reste
-réservé à un dossier identifié après l’incident.
+dans `jeu/console.html`. Seule la procédure `riviere` sur la copie identifiée
+enregistre `PROCESSED`. Sur l’original, elle conserve le dossier et affiche
+`unauthorized` via `EG01Timer.applyPenalty`. Une séquence inconnue est aussi
+pénalisée une seule fois à la clôture.
+
+Test ciblé avec `node --test tests/traitement.test.js`.
 
 Le retour passe par `jeu/ascenseur.html` pour respecter
 l’état de déverrouillage.

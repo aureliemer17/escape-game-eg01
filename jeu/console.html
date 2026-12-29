@@ -25,10 +25,7 @@
         border-radius: .5rem;
       }
       h1 { margin: 0 0 1rem; font: bold 1.6rem Georgia, serif; }
-      #thought { padding: 1rem; white-space: pre-line; background: #fff3da; color: #23392f; font: italic 1.15rem/1.5 Georgia, serif; }
-      #reflection { background: #09180e; padding: 1rem; margin-bottom: 1rem; color: #a8f78d; }
-      #reflection button { border-color: currentColor; }
-      form:not([hidden]) { display: grid; grid-template-columns: 1fr 2fr; gap: .8rem; }
+      main form { display: grid; grid-template-columns: 1fr 2fr; gap: .8rem; }
       label, output { grid-column: 1 / -1; font-weight: bold; }
       input, button { padding: .7rem; border: 1px solid #395c4b; border-radius: .3rem; }
       input { width: 100%; margin-top: .25rem; font: 1.2rem monospace; }
@@ -52,12 +49,14 @@
         <button type="submit" id="validate">Valider</button>
         <output></output>
       </form>
-      <section id="reflection" hidden>
-        <p id="thought" tabindex="-1"></p>
-        <button type="button" id="resume">Retour au pupitre</button>
-      </section>
       <a href="machine.html">Retour aux machines</a>
     </main>
+    <dialog id="feedback" aria-labelledby="message">
+      <form method="dialog">
+        <p id="message"></p>
+        <button>Fermer</button>
+      </form>
+    </dialog>
     <script src="../config/cards.js"></script>
     <script src="cards.js"></script>
     <script src="../config/config.js"></script>
@@ -65,14 +64,17 @@
     <script src="game-state.js"></script>
     <script src="timer.js"></script>
     <script>
-      const form = document.querySelector("form");
+      const form = document.querySelector("main form");
+      const panel = document.querySelector("#feedback");
+      function notifyPlayer(message) {
+        document.querySelector("#message").textContent = message;
+        panel.showModal();
+      }
       const reference = document.querySelector("#reference");
       const code = document.querySelector("#code");
       const clearButton = document.querySelector("#clear");
       const validate = document.querySelector("#validate");
       const result = document.querySelector("output");
-      const reflection = document.querySelector("#reflection");
-      const thought = document.querySelector("#thought");
       const { archives, traitement } = PUZZLE_CONFIG.pages;
       const { incident } = traitement;
       let clearCount = 0;
@@ -112,9 +114,13 @@
       });
       window.addEventListener("blur", interrupt);
       window.addEventListener("pagehide", interrupt);
-      window.addEventListener("pagehide", () => { result.textContent = ""; });
+      window.addEventListener("pagehide", () => {
+        panel.close();
+        result.textContent = "";
+      });
       window.addEventListener("storage", () => {
         if (reference.value.toUpperCase() === incident.reference && EG01GameState.read().dossierDestroyed) {
+          panel.close();
           result.textContent = "";
         }
       });
@@ -125,15 +131,9 @@
 
       clearButton.addEventListener("click", () => {
         feedback(clearButton);
-        clearCount += 1;
+        clearCount = reference.value || code.value ? 0 : clearCount + 1;
         form.reset();
         result.textContent = "";
-      });
-
-      document.querySelector("#resume").addEventListener("click", () => {
-        reflection.hidden = true;
-        form.hidden = false;
-        reference.focus();
       });
 
       form.addEventListener("submit", event => {
@@ -166,34 +166,34 @@
         }
 
         if (dossier.beforeIncident && state.dossierDestroyed !== true) {
-          form.reset();
-          result.textContent = "";
-          form.hidden = true;
-          thought.textContent = dossier.beforeIncident;
-          reflection.hidden = false;
-          thought.focus();
+          notifyPlayer(dossier.beforeIncident);
+          return;
+        }
+
+        if (dossier.mission && state.dossierStatus !== "NOT_RETRIEVED") {
+          notifyPlayer(state.dossierReference === key
+            ? "Ce dossier a déjà été retiré."
+            : "Vous avez déjà un dossier. Vous ne pouvez pas en retirer un deuxième.");
           return;
         }
 
         const withdrawn = EG01GameState.withdrawnReferences(state);
         if (withdrawn.includes(key)) {
-          // Une copie retirée avant la perte de l’original reste en possession du joueur.
-          if (dossier.mission && state.dossierStatus === "NOT_RETRIEVED") {
+          // Reprise des anciennes sauvegardes contenant déjà la copie.
+          if (dossier.mission) {
             EG01GameState.update({ dossierReference: key, dossierStatus: "RETRIEVED" });
           }
-          result.textContent = "Ce dossier a déjà été retiré.";
+          notifyPlayer("Ce dossier a déjà été retiré.");
           return;
         }
 
         const changes = { withdrawnReferences: [...withdrawn, key] };
         if (dossier.mission) {
           changes.dossierReference = key;
-          if (state.dossierStatus === "NOT_RETRIEVED") {
-            changes.dossierStatus = "RETRIEVED";
-          }
+          changes.dossierStatus = "RETRIEVED";
         }
         EG01GameState.update(changes);
-        result.textContent = `Piochez la carte ${EG01Cards.numberOf(dossier.rewardCard)}.`;
+        notifyPlayer(`Piochez la carte ${EG01Cards.numberOf(dossier.rewardCard)}.`);
       });
     </script>
   </body>

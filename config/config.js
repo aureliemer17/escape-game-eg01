@@ -9,19 +9,17 @@ window.PUZZLE_CONFIG = {
     archives: {
       "S-18": { code: "123456", rewardCard: "C043", mission: true },
       "S-18.2": {
-        code: "987654",
+        code: "204316",
         rewardCard: "C044",
         mission: true,
-        beforeIncident: `Tiens… S-18.2 ?
-
-C’est étrange… Mais ma mission est de remettre le dossier S-18 au directeur.
-
-Je ferais mieux de m’en tenir aux instructions pour l’instant.`,
+        beforeIncident: "S-18.2 ? Mais pour remplir ma mission, je dois présenter au directeur mon dossier S-18 traité. Je ferais mieux de m’en tenir à cette référence.",
       },
     },
     traitement: {
       processedCard: "C045",
       operations: ["ENREGISTRER", "CERTIFIER", "AFFECTER", "PROTÉGER", "TRANSFÉRER", "CONFIRMER", "CLÔTURER"],
+      riviere: ["ENREGISTRER", "CERTIFIER", "AFFECTER", "PROTÉGER", "TRANSFÉRER", "CONFIRMER", "CLÔTURER"],
+      unauthorized: "Traitement interrompu. Vous n’êtes pas encore habilité pour cette procédure.",
       varenne: ["ENREGISTRER", "CERTIFIER", "AFFECTER", "TRANSFÉRER", "CLÔTURER"],
       incident: {
         reference: "S-18",

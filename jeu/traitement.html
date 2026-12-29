@@ -25,7 +25,8 @@
       #report { color: #ffb8a3; border: 2px solid; }
       #report h2 { margin: 0; }
       #thought { background: #fff3da; color: #23392f; font: italic 1.15rem/1.5 Georgia, serif; }
-      #review, #process { margin-top: 1rem; }
+      #feedback { background: #09180e; color: #a8f78d; }
+      #review { margin-top: 1rem; }
       #error { color: #ffb8a3; }
       input, button {
         padding: 0.75rem;
@@ -64,7 +65,6 @@
         <div id="operations"></div>
         <p id="sequence" role="status"></p>
         <button id="clear">Effacer la saisie</button>
-        <button id="process" hidden>Traiter le dossier (test)</button>
       </section>
       <section id="report" hidden tabindex="-1">
         <h2></h2>
@@ -78,6 +78,12 @@
       <a href="ordinateur.html">← Retour au terminal</a>
       <a href="ascenseur.html">← Retour à l’ascenseur</a>
     </main>
+    <dialog id="feedback" aria-labelledby="outcome">
+      <form method="dialog">
+        <p id="outcome"></p>
+        <button>Fermer</button>
+      </form>
+    </dialog>
     <script src="../config/cards.js"></script>
     <script src="cards.js"></script>
     <script src="../config/config.js"></script>
@@ -90,18 +96,19 @@
       const procedure = document.querySelector("#procedure");
       const controls = document.querySelector("#operations");
       const sequence = document.querySelector("#sequence");
-      const shortcut = document.querySelector("#process");
       const report = document.querySelector("#report");
       const thought = document.querySelector("#thought");
       const retry = document.querySelector("#retry");
       const review = document.querySelector("#review");
       const resume = document.querySelector("#resume");
 
-      const form = document.querySelector("form");
+      const feedback = document.querySelector("#feedback");
+      const outcome = document.querySelector("#outcome");
+      const form = document.querySelector("main form");
       const reference = document.querySelector("#reference");
       const error = document.querySelector("#error");
       const { archives, traitement } = window.PUZZLE_CONFIG.pages;
-      const { symbols, combinations, operations, varenne, incident } = traitement;
+      const { symbols, combinations, operations, varenne, riviere, incident } = traitement;
       report.querySelector("h2").textContent = incident.title;
       report.querySelector("p").textContent = incident.report
         .replace("{dossier}", EG01Cards.numberOf(archives[incident.reference].rewardCard))
@@ -141,6 +148,7 @@
           && !(dossierDestroyed && dossierReference === incident.reference);
         const nextReference = available ? dossierReference : null;
         if (reset || currentReference !== nextReference) {
+          feedback.close();
           view = "entry";
           selected.length = 0;
           currentReference = nextReference;
@@ -156,7 +164,6 @@
         message.hidden = view !== "entry";
         form.hidden = message.hidden || !available || identified;
         procedure.hidden = message.hidden || !identified;
-        shortcut.hidden = procedure.hidden || !dossierDestroyed;
         sequence.textContent = selected.join(" → ");
         report.hidden = view !== "report";
         thought.hidden = view !== "dialogue" && view !== "warning";
@@ -206,13 +213,19 @@
         sequence.textContent = selected.join(" → ");
         if (operation !== varenne.at(-1)) return;
 
-        if (selected.length !== varenne.length || !selected.every((step, i) => step === varenne[i])) {
-          sequence.textContent += " — Traitement non effectué. Recommencez la saisie.";
-          selected.length = 0;
-          return;
-        }
-
-        if (currentReference === incident.reference) {
+        const matches = steps => selected.length === steps.length && steps.every((step, i) => selected[i] === step);
+        const official = matches(riviere);
+        const simplified = matches(varenne);
+        selected.length = 0;
+        if (official && currentReference !== incident.reference) {
+          EG01GameState.update({ dossierStatus: "PROCESSED" });
+          render(true);
+          outcome.textContent = message.textContent;
+          feedback.showModal();
+        } else if (!simplified) {
+          EG01Timer.applyPenalty(outcome, official ? traitement.unauthorized : "Procédure incorrecte. Recommencez la saisie.");
+          feedback.showModal();
+        } else if (currentReference === incident.reference) {
           EG01GameState.update({
             dossierDestroyed: true,
             dossierStatus: "NOT_RETRIEVED",
@@ -260,12 +273,6 @@
         else reference.focus();
       });
 
-      shortcut.addEventListener("click", () => {
-        render();
-        if (shortcut.closest("[hidden]")) return;
-        EG01GameState.update({ dossierStatus: "PROCESSED" });
-        render();
-      });
       window.addEventListener("pagehide", () => { document.querySelector("main").hidden = true; });
       window.addEventListener("pageshow", () => render(true));
       window.addEventListener("storage", () => render());
