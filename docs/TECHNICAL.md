@@ -10,6 +10,19 @@ Les scripts classiques chargés par chaque page exposent leurs objets sur
 `window`. Ces objets sont propres à la page. Toutes les pages chargent `jeu/game-state.js` pour retrouver la progression après
 une navigation.
 
+### Panneaux superposés (#38)
+
+Pour les messages, récompenses et confirmations, afficher le contenu dans le
+document courant. Ne jamais utiliser `alert()`, `confirm()`, `prompt()` ni ouvrir
+une fenêtre ou un onglet pour afficher le contenu du jeu.
+
+Pour un panneau modal, reprendre le modèle de `#feedback` dans
+`jeu/machine.html` ou de `#mission-expiry` dans `jeu/timer.js`.
+La méthode `showModal()` superpose l’élément HTML `<dialog>` à la page
+sans ouvrir de fenêtre. Donner au panneau un nom accessible avec
+`aria-labelledby` et prévoir un bouton de fermeture. Pour une confirmation,
+Échap et Annuler doivent fermer le panneau sans valider l’action.
+
 ## 2. Configuration du jeu
 
 | Fichier | Objet lu | Page utilisatrice |

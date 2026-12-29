@@ -54,6 +54,12 @@ Ne pas confondre validation technique, validation fonctionnelle et finition grap
 
 Les besoins transverses démontrés sont proposés au backlog du [Studio](https://github.com/aureliemer17/escape-game-studio), sans les implémenter dans le cadre d'une story EG01 sauf demande explicite.
 
+### Panneaux et messages du jeu
+
+- Ne jamais déclencher de pop-up native pour l’interface du jeu (`alert()`, `confirm()`, `prompt()`, `window.open()` ou équivalent).
+- Afficher les nouveaux messages, récompenses et demandes de confirmation dans des panneaux HTML superposés à la page en cours, selon les exemples de `docs/TECHNICAL.md`.
+- Adapter les affichages existants progressivement, uniquement lorsque l’issue le demande.
+
 ### Compatibilité avec une exécution locale
 
 - Le jeu doit fonctionner directement depuis le système de fichiers (`file://`), en ouvrant `index.html`, ainsi que depuis un hébergement HTTP/HTTPS.
