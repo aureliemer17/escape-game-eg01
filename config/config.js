@@ -59,6 +59,15 @@ Allons-y. On trouvera peut-être quelqu’un qui pourra nous aider.`,
         "S-18.2": ["☾", "■", "♥"],
       },
     },
+    archiveMessage: {
+      time: "08:42",
+      rewardCard: 51, // C040
+      body: `Madame Delorme,
+
+Merci de faire une copie du dossier S-18 sous la référence S-18.2 et de déposer le rapport 18 au comptoir des archives.
+
+Conservez la fiche de retrait chiffrée dans votre tiroir et joignez la clé de lecture à l’accusé de réception.`,
+    },
     ordinateur: {
       reference: "S-18",
       recrues: { matricule: "3092", password: null }, // null = mois et année du premier START.

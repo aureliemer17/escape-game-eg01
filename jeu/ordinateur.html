@@ -241,6 +241,7 @@
       .screen a, summary { color: inherit; cursor: pointer; }
       details { margin-top: 1rem; }
       details p { margin: .5rem 0; }
+      #message { white-space: pre-line; max-width: 68ch; }
       #logout { margin-top: 1.5rem; }
     </style>
     <link rel="stylesheet" href="timer.css">
@@ -274,7 +275,16 @@
               <p>Référence d’archive à noter · <strong id="reference"></strong></p>
               <a href="traitement.html">Traitement documentaire</a>
             </div>
-            <p id="delorme" hidden>Boîte de réception · Indisponible</p>
+            <div id="delorme" hidden>
+              <button id="inbox" aria-expanded="false" aria-controls="mail">Boîte de réception</button>
+              <article id="mail" hidden>
+                <h2>Demande d’archivage</h2>
+                <p id="received"></p>
+                <p id="message"></p>
+                <button id="print">Imprimer</button>
+                <p id="card" role="status"></p>
+              </article>
+            </div>
             <button id="logout">Se déconnecter</button>
           </section>
         </div>
@@ -301,8 +311,31 @@
       document.querySelector("#year").textContent = config.inaugurationYear;
       document.querySelector("#reference").textContent = config.reference;
 
+      const archiveMessage = window.PUZZLE_CONFIG.pages.archiveMessage;
+      const inbox = document.querySelector("#inbox");
+      const mail = document.querySelector("#mail");
+      const card = document.querySelector("#card");
+
+      function showMail(open) {
+        inbox.setAttribute("aria-expanded", String(open));
+        mail.hidden = !open;
+        document.querySelector("#received").textContent = open ? `Reçu le ${EG01Timer.read().archiveMessageDate} à ${archiveMessage.time}` : "";
+        document.querySelector("#message").textContent = open ? archiveMessage.body : "";
+        card.textContent = "";
+      }
+
+      inbox.addEventListener("click", () => {
+        if (!EG01Archives.canAccess("reception")) return render();
+        showMail(mail.hidden);
+      });
+      document.querySelector("#print").addEventListener("click", () => {
+        if (!EG01Archives.canAccess("reception")) return render();
+        if (!mail.hidden) card.textContent = `Prenez la carte ${archiveMessage.rewardCard}`;
+      });
+
       let displayedAccount;
       function render() {
+        showMail(false);
         const account = EG01GameState.read().archivesAccount;
         displayedAccount = account;
         const recruits = EG01Archives.canAccess("traitement");
@@ -352,7 +385,8 @@
         else render();
       });
       window.addEventListener("storage", () => {
-        if (displayedAccount !== EG01GameState.read().archivesAccount) render();
+        if (displayedAccount !== EG01GameState.read().archivesAccount ||
+            (!mail.hidden && !EG01Archives.canAccess("reception"))) render();
       });
     </script>
   </body>
