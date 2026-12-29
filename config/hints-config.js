@@ -33,7 +33,7 @@ window.HINTS_CONFIG = {
     hints: [
       "Le panneau indique le chemin du bureau des admissions.",
       "Avec le dossier, rendez-vous au bureau des clôtures.",
-      "Pour accéder aux archives, récupérez la clé dans la boîte à clés.",
+      "Pour accéder aux archives, saisissez le code d’autorisation dans l’ascenseur.",
     ],
   },
   18: { hints: ["Rendez-vous au bureau des clôtures."] },

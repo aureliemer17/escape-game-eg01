@@ -82,7 +82,6 @@
       </section>
       <a href="../index.html">← Retour à l’accueil</a>
     </main>
-    <script src="../config/config.js"></script>
     <script src="../config/destinations.js"></script>
     <script>
       const panel = document.querySelector("#panel");
@@ -195,7 +194,6 @@
         if (archives) showPanel();
       });
 
-      // Retours du clavier de la boîte à clés (jeu/cle.html).
       function playSound(type) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) return;
