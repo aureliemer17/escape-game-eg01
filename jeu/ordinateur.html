@@ -319,7 +319,7 @@
       function showMail(open) {
         inbox.setAttribute("aria-expanded", String(open));
         mail.hidden = !open;
-        document.querySelector("#received").textContent = open ? `Reçu le ${archiveMessage.date} à ${archiveMessage.time}` : "";
+        document.querySelector("#received").textContent = open ? `Reçu le ${EG01Timer.read().archiveMessageDate} à ${archiveMessage.time}` : "";
         document.querySelector("#message").textContent = open ? archiveMessage.body : "";
         card.textContent = "";
       }
@@ -330,7 +330,7 @@
       });
       document.querySelector("#print").addEventListener("click", () => {
         if (!EG01Archives.canAccess("reception")) return render();
-        if (!mail.hidden) card.textContent = `Prenez la carte Message bleue ${archiveMessage.rewardCard}.`;
+        if (!mail.hidden) card.textContent = `Prenez la carte ${archiveMessage.rewardCard}`;
       });
 
       let displayedAccount;

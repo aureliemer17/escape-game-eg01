@@ -103,16 +103,20 @@ jusqu’au contrôle, vérifier à nouveau sur `pageshow`, `storage` et avant le
 actions. Ces droits de jeu côté navigateur ne protègent aucune donnée réelle.
 
 Test ciblé sans dépendance depuis la racine avec Node.js 18 ou supérieur
-via `node --test tests/archives-session.test.js`.
+via `node --test tests/archives-session.test.js tests/archive-message.test.js`.
 
 ### Boîte de réception de Delorme (#48)
 
 Dans `config/config.js`, `PUZZLE_CONFIG.pages.archiveMessage` regroupe le texte
-fixe (`body`) et la carte Message bleue (`rewardCard`). Les chaînes `date`
-(JJ/MM/AAAA) et `time` (HH:MM sur 24 heures) sont la source commune pour
-le terminal et la future transmission. Choisir une réception antérieure
-à l’intégration des recrues. La consultation et l’impression simulée
-ne modifient pas la sauvegarde.
+fixe (`body`), l’heure (`time`, HH:MM) et le numéro joueur (`rewardCard`, 51
+pour C040). Seul ce numéro figure dans la consigne d’impression.
+
+Au premier START, le chrono soustrait `TIMER_CONFIG.archiveMessageDaysBeforeStart`
+jours calendaires à la date locale et conserve le résultat jusqu’à la
+réinitialisation. Lire `EG01Timer.read().archiveMessageDate` (JJ/MM/AAAA)
+et `archiveMessage.time` pour la réception et la future transmission.
+Pour les anciennes parties, le chrono reconstitue le départ comme pour
+`integrationMonth` et sauvegarde la date à la prochaine transition.
 
 ### Traitement documentaire (#34, #50, #39)
 

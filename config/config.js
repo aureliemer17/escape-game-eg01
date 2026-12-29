@@ -60,10 +60,8 @@ Allons-y. On trouvera peut-être quelqu’un qui pourra nous aider.`,
       },
     },
     archiveMessage: {
-      // Valeurs provisoires à valider avec le référentiel des cartes.
-      date: "14/03/2024",
-      time: "08:15",
-      rewardCard: "C093",
+      time: "08:42",
+      rewardCard: 51, // C040
       body: `Madame Delorme,
 
 Merci de faire une copie du dossier S-18 sous la référence S-18.2 et de déposer le rapport 18 au comptoir des archives.

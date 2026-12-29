@@ -23,8 +23,8 @@
     };
     if (timer.status === "finished") return timer;
     // Anciennes parties : reconstituer le premier START, pauses comprises.
-    if (timer.status !== "idle" && !timer.integrationMonth) {
-      timer.integrationMonth = monthYear(timer.updatedAt - timer.elapsedMs - timer.pausedMs);
+    if (timer.status !== "idle" && (!timer.integrationMonth || !timer.archiveMessageDate)) {
+      setStartDates(timer, timer.updatedAt - timer.elapsedMs - timer.pausedMs);
     }
     const now = Date.now();
     const delta = Math.max(0, now - (timer.updatedAt ?? now));
@@ -38,9 +38,12 @@
     return timer;
   }
 
-  function monthYear(timestamp) {
+  function setStartDates(timer, timestamp) {
     const date = new Date(timestamp);
-    return String(date.getMonth() + 1).padStart(2, "0") + date.getFullYear();
+    const pad = n => String(n).padStart(2, "0");
+    timer.integrationMonth ??= pad(date.getMonth() + 1) + date.getFullYear();
+    date.setDate(date.getDate() - window.TIMER_CONFIG.archiveMessageDaysBeforeStart);
+    timer.archiveMessageDate ??= `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
   }
 
   function change(edit) {
@@ -209,7 +212,7 @@
       return;
     }
     change(timer => {
-      if (timer.status === "idle") timer.integrationMonth = monthYear(timer.updatedAt);
+      if (timer.status === "idle") setStartDates(timer, timer.updatedAt);
       timer.status = timer.status === "running" ? "paused" : "running";
     });
   });
