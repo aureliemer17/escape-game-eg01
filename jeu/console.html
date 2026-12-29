@@ -140,24 +140,32 @@
         }
 
         const key = reference.value.toUpperCase();
-        const dossier = archives[key];
+        const state = EG01GameState.read();
+        const destroyed = state.dossierDestroyed && key === incident.reference;
+        const dossier = destroyed ? undefined : archives[key];
         if (!form.checkValidity() || dossier?.code !== code.value) {
           EG01Timer.applyPenalty(result, "Référence ou code incorrect.");
           return;
         }
 
-        const state = EG01GameState.read();
-        if (state.dossierDestroyed && key === incident.reference) {
-          result.textContent = incident.unavailable;
+        const withdrawn = state.withdrawnReferences ?? (state.dossierReference ? [state.dossierReference] : []);
+        if (withdrawn.includes(key)) {
+          // Une copie retirée avant la perte de l’original reste en possession du joueur.
+          if (dossier.mission && state.dossierStatus === "NOT_RETRIEVED") {
+            EG01GameState.update({ dossierReference: key, dossierStatus: "RETRIEVED" });
+          }
+          result.textContent = "Ce dossier a déjà été retiré.";
           return;
         }
+
+        const changes = { withdrawnReferences: [...withdrawn, key] };
         if (dossier.mission) {
-          const changes = { dossierReference: key };
+          changes.dossierReference = key;
           if (state.dossierStatus === "NOT_RETRIEVED") {
             changes.dossierStatus = "RETRIEVED";
           }
-          EG01GameState.update(changes);
         }
+        EG01GameState.update(changes);
         result.textContent = `Piochez la carte ${dossier.rewardCard}.`;
       });
     </script>

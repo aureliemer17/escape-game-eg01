@@ -68,8 +68,14 @@ Dans `config/config.js`, `PUZZLE_CONFIG.pages.archives` associe chaque référen
 à un `code` (chaîne de six chiffres), une `rewardCard` (chaîne) et un booléen
 `mission`. Pour un dossier de mission, `jeu/console.html` enregistre la dernière
 référence retirée dans `dossierReference` via `EG01GameState.update` et fait
-passer uniquement `NOT_RETRIEVED` à `RETRIEVED`. La réinitialisation supprime
-la référence. La référence affichée par la machine 46 reste définie dans
+passer uniquement `NOT_RETRIEVED` à `RETRIEVED`.
+
+Le tableau `withdrawnReferences` conserve les références
+déjà retirées jusqu’à `reset()`. Pour les anciennes sauvegardes, la dernière
+référence connue sert d’historique initial. Si aucun dossier n’est actif après
+la destruction, ressaisir une copie déjà retirée la réactive sans redistribuer
+sa carte. La réinitialisation supprime aussi la référence active.
+La référence affichée par la machine 46 reste définie dans
 `pages.ordinateur.reference`.
 
 ### Traitement documentaire (#34, #50, #39)

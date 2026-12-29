@@ -17,7 +17,6 @@ window.PUZZLE_CONFIG = {
       incident: {
         reference: "S-18",
         rewardCard: "C092", // Provisoire, à confirmer avant impression.
-        unavailable: "Ce dossier a été détruit. Retrait impossible.",
         title: "INCIDENT CRITIQUE",
         report: `TRAITEMENT INTERROMPU
 
