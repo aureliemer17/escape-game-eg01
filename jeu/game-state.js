@@ -22,6 +22,10 @@
     }
   }
 
+  function withdrawnReferences(state) {
+    return state.withdrawnReferences ?? (state.dossierReference ? [state.dossierReference] : []);
+  }
+
   function save(state) {
     if (!state || typeof state !== "object" || Array.isArray(state)) {
       throw new TypeError("L'état de partie doit être un objet.");
@@ -42,5 +46,5 @@
     return initialState();
   }
 
-  window.EG01GameState = Object.freeze({ read, save, update, reset, initialState });
+  window.EG01GameState = Object.freeze({ read, save, update, reset, initialState, withdrawnReferences });
 })();

@@ -60,6 +60,7 @@
 
   window.EG01Timer = Object.freeze({
     read,
+    checkDuration,
     finish() {
       if (state.read().dossierStatus !== "PROCESSED" || read().status !== "running") return;
       change(timer => {
@@ -203,6 +204,9 @@
     source.connect(audio.destination);
     source.start();
   }
+
+  // L’administration consulte le chrono sans lancer le contrôle d’accès ni les alertes.
+  if (document.currentScript?.hasAttribute("data-read-only")) return;
 
   window.addEventListener("click", enableAudio, { once: true });
   window.addEventListener("keydown", enableAudio, { once: true });
