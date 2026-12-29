@@ -622,6 +622,8 @@
         <button class="key key--enter" autofocus>Fermer</button>
       </form>
     </dialog>
+    <script src="../config/cards.js"></script>
+    <script src="cards.js"></script>
     <script src="../config/config.js"></script>
     <script>
       const machines = window.PUZZLE_CONFIG?.machines;
@@ -659,7 +661,7 @@
           reject("Saisissez un numéro de machine.");
           return;
         }
-        const machine = machines?.[code];
+        const machine = machines?.[EG01Cards.idOf(Number(code))];
         if (machine?.available) {
           window.location.assign(machine.url);
           return;

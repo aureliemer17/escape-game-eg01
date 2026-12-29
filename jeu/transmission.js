@@ -13,7 +13,7 @@
   function showReceipt() {
     const sent = EG01GameState.read().archiveMessageSent === true;
     receipt.hidden = !sent;
-    card.textContent = sent ? `Prenez la carte ${transmission.rewardCard}` : "";
+    card.textContent = sent ? `Prenez la carte ${EG01Cards.numberOf(transmission.rewardCard)}` : "";
   }
 
   window.addEventListener("pageshow", () => {

@@ -9,20 +9,20 @@ function load(file) {
   return window;
 }
 
-test("le numéro 11 reste un indice pour les archives sans ouvrir de machine", () => {
-  const { machines } = load("config/config.js").PUZZLE_CONFIG;
-  assert.equal(machines[11], undefined);
-
-  const { hints, solution } = load("config/hints-config.js").HINTS_CONFIG[11];
-  const archives = load("config/destinations.js").ELEVATOR_DESTINATIONS["903"];
+test("les indices des archives sont conservés sans accès par le numéro 11", () => {
+  assert.equal(load("config/hints-config.js").HINTS_CONFIG[11], undefined);
+  const archives = load("config/destinations.js").ELEVATOR_DESTINATIONS["215"];
+  const { hints, solution } = archives.authorizationHints;
+  assert.equal(hints.length, 7);
+  assert.equal(solution, 7);
   assert.equal(archives.access, "archives");
-  assert.match(archives.entryCode, /^\d{6}$/);
+  assert.equal(archives.entryCode, "519223");
   assert.ok(hints[solution - 1].includes(archives.entryCode));
-  assert.equal(archives.rewardCard, 37);
+  assert.equal(archives.rewardCard, "C023");
 });
 
 test("seules les deux fausses pistes des archives donnent un indice sans pénalité", () => {
-  const { hints } = load("config/destinations.js").ELEVATOR_DESTINATIONS["903"];
+  const { hints } = load("config/destinations.js").ELEVATOR_DESTINATIONS["215"];
   assert.deepEqual(Object.keys(hints).sort(), ["131105", "174149"]);
   for (const message of Object.values(hints)) assert.match(message, /\S/);
 });

@@ -250,7 +250,7 @@
     <main class="off">
       <section class="computer" aria-label="Ordinateur des archives">
         <div class="screen">
-          <p class="terminal-line">Terminal 46 / Archives</p>
+          <p class="terminal-line">Terminal / Archives</p>
           <section id="login">
             <h1>Connexion</h1>
             <form autocomplete="off">
@@ -293,6 +293,8 @@
       </section>
       <a class="home" href="../index.html">← Retour à l’accueil</a>
     </main>
+    <script src="../config/cards.js"></script>
+    <script src="cards.js"></script>
     <script src="../config/config.js"></script>
     <script src="../config/timer.js"></script>
     <script src="game-state.js"></script>
@@ -330,7 +332,7 @@
       });
       document.querySelector("#print").addEventListener("click", () => {
         if (!EG01Archives.canAccess("reception")) return render();
-        if (!mail.hidden) card.textContent = `Prenez la carte ${archiveMessage.rewardCard}`;
+        if (!mail.hidden) card.textContent = `Prenez la carte ${EG01Cards.numberOf(archiveMessage.rewardCard)}`;
       });
 
       let displayedAccount;
