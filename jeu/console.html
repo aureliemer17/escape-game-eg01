@@ -25,7 +25,10 @@
         border-radius: .5rem;
       }
       h1 { margin: 0 0 1rem; font: bold 1.6rem Georgia, serif; }
-      form { display: grid; grid-template-columns: 1fr 2fr; gap: .8rem; }
+      #thought { padding: 1rem; white-space: pre-line; background: #fff3da; color: #23392f; font: italic 1.15rem/1.5 Georgia, serif; }
+      #reflection { background: #09180e; padding: 1rem; margin-bottom: 1rem; color: #a8f78d; }
+      #reflection button { border-color: currentColor; }
+      form:not([hidden]) { display: grid; grid-template-columns: 1fr 2fr; gap: .8rem; }
       label, output { grid-column: 1 / -1; font-weight: bold; }
       input, button { padding: .7rem; border: 1px solid #395c4b; border-radius: .3rem; }
       input { width: 100%; margin-top: .25rem; font: 1.2rem monospace; }
@@ -49,6 +52,10 @@
         <button type="submit" id="validate">Valider</button>
         <output></output>
       </form>
+      <section id="reflection" hidden>
+        <p id="thought" tabindex="-1"></p>
+        <button type="button" id="resume">Retour au pupitre</button>
+      </section>
       <a href="machine.html">Retour aux machines</a>
     </main>
     <script src="../config/config.js"></script>
@@ -62,6 +69,8 @@
       const clearButton = document.querySelector("#clear");
       const validate = document.querySelector("#validate");
       const result = document.querySelector("output");
+      const reflection = document.querySelector("#reflection");
+      const thought = document.querySelector("#thought");
       const { archives, traitement } = PUZZLE_CONFIG.pages;
       const { incident } = traitement;
       let clearCount = 0;
@@ -119,6 +128,12 @@
         result.textContent = "";
       });
 
+      document.querySelector("#resume").addEventListener("click", () => {
+        reflection.hidden = true;
+        form.hidden = false;
+        reference.focus();
+      });
+
       form.addEventListener("submit", event => {
         event.preventDefault();
         feedback(validate);
@@ -145,6 +160,16 @@
         const dossier = destroyed ? undefined : archives[key];
         if (!form.checkValidity() || dossier?.code !== code.value) {
           EG01Timer.applyPenalty(result, "Référence ou code incorrect.");
+          return;
+        }
+
+        if (dossier.beforeIncident && state.dossierDestroyed !== true) {
+          form.reset();
+          result.textContent = "";
+          form.hidden = true;
+          thought.textContent = dossier.beforeIncident;
+          reflection.hidden = false;
+          thought.focus();
           return;
         }
 

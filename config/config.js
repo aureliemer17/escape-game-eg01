@@ -9,7 +9,16 @@ window.PUZZLE_CONFIG = {
     boiteACle: { entryCode: "519223", unlockCode: "22" },
     archives: {
       "S-18": { code: "123456", rewardCard: "C090", mission: true },
-      "S-18.2": { code: "987654", rewardCard: "C091", mission: true },
+      "S-18.2": {
+        code: "987654",
+        rewardCard: "C091",
+        mission: true,
+        beforeIncident: `Tiens… S-18.2 ?
+
+C’est étrange… Mais ma mission est de remettre le dossier S-18 au directeur.
+
+Je ferais mieux de m’en tenir aux instructions pour l’instant.`,
+      },
     },
     traitement: {
       operations: ["ENREGISTRER", "CERTIFIER", "AFFECTER", "PROTÉGER", "TRANSFÉRER", "CONFIRMER", "CLÔTURER"],

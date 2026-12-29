@@ -70,11 +70,15 @@ Dans `config/config.js`, `PUZZLE_CONFIG.pages.archives` associe chaque référen
 référence retirée dans `dossierReference` via `EG01GameState.update` et fait
 passer uniquement `NOT_RETRIEVED` à `RETRIEVED`.
 
+Le texte facultatif `archives[référence].beforeIncident` suspend le retrait
+après validation du code tant que `dossierDestroyed` ne vaut pas `true`.
+Le dialogue reste local au pupitre et ne modifie pas la sauvegarde.
+
 Le tableau `withdrawnReferences` conserve les références
 déjà retirées jusqu’à `reset()`. Pour les anciennes sauvegardes, la dernière
-référence connue sert d’historique initial. Si aucun dossier n’est actif après
-la destruction, ressaisir une copie déjà retirée la réactive sans redistribuer
-sa carte. La réinitialisation supprime aussi la référence active.
+référence connue sert d’historique initial. Pour les sauvegardes antérieures au dialogue,
+ressaisir une copie déjà détenue après destruction de l’original la réactive
+sans redistribuer sa carte. La réinitialisation supprime aussi la référence active.
 La référence affichée par la machine 46 reste définie dans
 `pages.ordinateur.reference`.
 
