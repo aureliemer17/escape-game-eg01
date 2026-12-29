@@ -114,9 +114,24 @@ pour C040). Seul ce numéro figure dans la consigne d’impression.
 Au premier START, le chrono soustrait `TIMER_CONFIG.archiveMessageDaysBeforeStart`
 jours calendaires à la date locale et conserve le résultat jusqu’à la
 réinitialisation. Lire `EG01Timer.read().archiveMessageDate` (JJ/MM/AAAA)
-et `archiveMessage.time` pour la réception et la future transmission.
+et `archiveMessage.time` pour la réception et la transmission.
 Pour les anciennes parties, le chrono reconstitue le départ comme pour
 `integrationMonth` et sauvegarde la date à la prochaine transition.
+
+### Transmission temporelle (#49)
+
+La machine 99 (C041) charge `jeu/transmission.html`. Elle reprend le corps
+et l’heure de `pages.archiveMessage`. Le champ date natif fournit AAAA-MM-JJ,
+converti en JJ/MM/AAAA sans changement de fuseau pour la comparaison avec
+`EG01Timer.read().archiveMessageDate`.
+
+La première réussite enregistre uniquement `archiveMessageSent: true` via
+`EG01GameState.update`. À la reprise, ce booléen suffit à réafficher l’accusé
+et `pages.transmission.rewardCard` (numéro joueur de C042). Son absence après
+`reset()` ou dans une ancienne sauvegarde masque l’accusé. Le retrait des
+dossiers reste indépendant de cet état.
+
+Test ciblé avec `node --test tests/transmission.test.js tests/archive-message.test.js`.
 
 ### Traitement documentaire (#34, #50, #39)
 

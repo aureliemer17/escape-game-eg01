@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Transmission temporelle — Affaire S-18</title>
+    <link rel="stylesheet" href="timer.css">
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #19382e;
+        color: #23392f;
+        font: 1rem/1.45 system-ui, sans-serif;
+      }
+      main {
+        width: min(94vw, 36rem);
+        margin: 1rem auto;
+        padding: clamp(1rem, 5vw, 2rem);
+        background: #fff3da;
+        border: 4px double #977947;
+      }
+      h1, h2 { margin: 0; font: bold 1.5rem Georgia, serif; }
+      #message { white-space: pre-line; font-family: monospace; }
+      form { display: flex; flex-wrap: wrap; gap: .75rem; }
+      label { flex: 1 1 10rem; font-weight: bold; }
+      input, button { width: 100%; padding: .65rem; font: inherit; border: 1px solid #395c4b; }
+      button { cursor: pointer; background: #234e3d; color: white; }
+      output { color: #922414; font-weight: bold; }
+      section { margin-top: 1rem; padding: 1rem; background: #09180e; color: #a8f78d; }
+      a { display: inline-block; margin-top: 1rem; color: inherit; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Transmission temporelle</h1>
+      <p>Destinataire <strong>Mme Delorme</strong></p>
+      <p id="message"></p>
+      <form autocomplete="off" novalidate>
+        <label>Date de réception <input id="date" type="date" required></label>
+        <label>Heure de réception <input id="time" type="time" required></label>
+        <button type="submit">Transmettre</button>
+        <output></output>
+      </form>
+      <div aria-live="polite">
+        <section hidden>
+          <h2>Transmission confirmée</h2>
+          <p><strong>Accusé de réception de Mme Delorme</strong></p>
+          <p>Conformément à votre demande, la copie du dossier S-18 a été archivée sous la référence S-18.2. Le rapport 18 a été déposé au comptoir des archives.</p>
+          <p>Je vous joins la clé de lecture de la fiche de retrait.</p>
+          <strong id="card"></strong>
+        </section>
+      </div>
+      <a href="machine.html">Retour aux machines</a>
+    </main>
+    <script src="../config/config.js"></script>
+    <script src="../config/timer.js"></script>
+    <script src="game-state.js"></script>
+    <script src="timer.js"></script>
+    <script src="transmission.js"></script>
+  </body>
+</html>
