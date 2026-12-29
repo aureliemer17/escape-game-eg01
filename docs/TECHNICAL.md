@@ -27,7 +27,9 @@ utilisent aussi `rewardCard` (entier positif). L’accès `"direction"` ouvre `j
 
 Pour les archives, `entryCode` est une chaîne de six chiffres correspondant à
 l’indice 11 de `config/hints-config.js`. L’objet facultatif `hints` associe des chaînes
-de six chiffres à leurs messages. Sans nom, carte ou code valide, la
+de six chiffres à leurs messages. Ces fausses pistes permettent de réessayer
+sans pénalité. Tout autre code incorrect entraîne une pénalité.
+Sans nom, carte ou code valide, la
 destination reste indisponible, même après autorisation.
 
 La page intérieure charge le fichier des destinations par `<script src="../config/destinations.js"></script>`
