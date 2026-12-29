@@ -175,7 +175,7 @@
         margin-top: 5px;
         min-width: 0;
       }
-      form button,
+      .screen button,
       .home {
         background: #183621;
         border: 1px solid #92c67d;
@@ -187,7 +187,7 @@
         text-decoration: none;
         text-transform: uppercase;
       }
-      form button:hover {
+      .screen button:hover {
         background: #285132;
       }
       .error {
@@ -238,31 +238,10 @@
         }
       }
 
-      .challenge {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        align-items: center;
-        gap: 24px;
-      }
-      .challenge img {
-        width: 100%;
-        height: auto;
-        max-width: min(440px, 52svh);
-        justify-self: center;
-      }
-      #reference {
-        font-size: 2rem;
-        letter-spacing: 0.15em;
-      }
-      @media (max-width: 600px) {
-        .challenge {
-          grid-template-columns: 1fr;
-          gap: 12px;
-        }
-        .challenge img {
-          max-width: min(320px, 45svh);
-        }
-      }
+      .screen a, summary { color: inherit; cursor: pointer; }
+      details { margin-top: 1rem; }
+      details p { margin: .5rem 0; }
+      #logout { margin-top: 1.5rem; }
     </style>
     <link rel="stylesheet" href="timer.css">
   </head>
@@ -270,45 +249,33 @@
     <main class="off">
       <section class="computer" aria-label="Ordinateur des archives">
         <div class="screen">
-          <p class="terminal-line">S-18 / Terminal 46 / Archives</p>
+          <p class="terminal-line">Terminal 46 / Archives</p>
           <section id="login">
-            <a href="traitement.html" style="color: inherit">Traitement documentaire</a>
-            <h1>LOGIN</h1>
+            <h1>Connexion</h1>
             <form autocomplete="off">
-              <label>Identifiant<input name="login" spellcheck="false" required /></label>
+              <label>Matricule<input name="matricule" inputmode="numeric" required /></label>
+              <label>Mot de passe<input name="password" type="password" inputmode="numeric" required /></label>
               <button>Ouvrir la session</button>
               <p class="error" role="alert"></p>
             </form>
+            <details>
+              <summary>Documents d’intégration</summary>
+              <p><strong>Badge collectif</strong> · Personnel en période d’essai<br>
+                Matricule <span id="badge"></span> · Intégration en <span id="integration"></span></p>
+              <p><strong>Trombinoscope</strong> · Mme Delorme, directrice des archives<br>
+                Matricule <span id="directory"></span> · Arrivée à l’inauguration du Bureau</p>
+              <p><strong>Brochure de bienvenue</strong> · Inauguration du Bureau en juin <span id="year"></span>.<br>
+                Votre mot de passe initial correspond au mois et à l’année de votre intégration (MMAAAA).</p>
+            </details>
           </section>
-          <section id="puzzle" hidden>
-            <h1>Le code de l’horloge</h1>
-            <div class="challenge">
-              <img
-                src="../assets/ordinateur/horloge.png"
-                width="440"
-                height="440"
-                alt="Horloge à sept segments. 10 h 28 donne 2657. 12 h 36 donne 2556. 20 h 47 donne 5643. 23 h 59 donne quatre chiffres à trouver."
-              />
-              <form autocomplete="off">
-                <label
-                  >Quel sera le code à 23 h 59 ?
-                  <input
-                    name="code"
-                    inputmode="numeric"
-                    pattern="[0-9]{4}"
-                    maxlength="4"
-                    placeholder="4 chiffres"
-                    required
-                /></label>
-                <button>Valider le code</button>
-                <p class="error" role="alert"></p>
-              </form>
+          <section id="desktop" hidden tabindex="-1">
+            <h1></h1>
+            <div id="recrues" hidden>
+              <p>Référence d’archive à noter · <strong id="reference"></strong></p>
+              <a href="traitement.html">Traitement documentaire</a>
             </div>
-          </section>
-          <section id="result" hidden tabindex="-1">
-            <h1>Accès autorisé</h1>
-            <p>Référence d’archive à noter</p>
-            <strong id="reference"></strong>
+            <p id="delorme" hidden>Boîte de réception · Indisponible</p>
+            <button id="logout">Se déconnecter</button>
           </section>
         </div>
         <button class="back" aria-label="Retour"></button>
@@ -317,53 +284,76 @@
       <a class="home" href="../index.html">← Retour à l’accueil</a>
     </main>
     <script src="../config/config.js"></script>
-    <script>
-      const config = window.PUZZLE_CONFIG.pages.ordinateur;
-      const main = document.querySelector("main");
-      const screen = document.querySelector(".screen");
-      const power = document.querySelector(".power");
-      const login = document.querySelector("#login");
-      const puzzle = document.querySelector("#puzzle");
-      const result = document.querySelector("#result");
-
-      function show(view) {
-        for (const section of [login, puzzle, result]) section.hidden = section !== view;
-        for (const form of document.forms) form.reset();
-        for (const error of document.querySelectorAll(".error")) error.textContent = "";
-        (view.querySelector("input") || view).focus();
-      }
-
-      power.addEventListener("click", () => {
-        const off = main.classList.toggle("off");
-        power.setAttribute("aria-pressed", String(!off));
-        screen.classList.toggle("boot", !off);
-        if (off) power.focus();
-        else show(login);
-      });
-
-      document.querySelector(".back").addEventListener("click", () => {
-        if (!login.hidden) window.location.assign("../index.html");
-        else show(login);
-      });
-
-      function check(form, expected, message, next) {
-        form.addEventListener("submit", (event) => {
-          event.preventDefault();
-          const input = form.querySelector("input");
-          if (input.value.trim().toUpperCase() !== expected) {
-            form.querySelector(".error").textContent = message;
-            input.select();
-            return;
-          }
-          if (next === result) document.querySelector("#reference").textContent = config.reference;
-          show(next);
-        });
-      }
-      check(login.querySelector("form"), config.login, "Identifiant non reconnu.", puzzle);
-      check(puzzle.querySelector("form"), config.answer, "Code incorrect. Réessayez.", result);
-    </script>
     <script src="../config/timer.js"></script>
     <script src="game-state.js"></script>
     <script src="timer.js"></script>
+    <script src="archives-session.js"></script>
+    <script>
+      const config = window.PUZZLE_CONFIG.pages.ordinateur;
+      const main = document.querySelector("main");
+      const power = document.querySelector(".power");
+      const login = document.querySelector("#login");
+      const desktop = document.querySelector("#desktop");
+      const form = login.querySelector("form");
+      const error = form.querySelector(".error");
+      document.querySelector("#badge").textContent = config.recrues.matricule;
+      document.querySelector("#directory").textContent = config.delorme.matricule;
+      document.querySelector("#year").textContent = config.inaugurationYear;
+      document.querySelector("#reference").textContent = config.reference;
+
+      let displayedAccount;
+      function render() {
+        const account = EG01GameState.read().archivesAccount;
+        displayedAccount = account;
+        const recruits = EG01Archives.canAccess("traitement");
+        const delorme = EG01Archives.canAccess("reception");
+        login.hidden = recruits || delorme;
+        desktop.hidden = !login.hidden;
+        desktop.querySelector("h1").textContent = login.hidden ? config[account].matricule + " · Applications" : "";
+        document.querySelector("#recrues").hidden = !recruits;
+        document.querySelector("#delorme").hidden = !delorme;
+        const month = config.recrues.password ?? EG01Timer.read().integrationMonth;
+        document.querySelector("#integration").textContent = month ? month.slice(0, 2) + "/" + month.slice(2) : "";
+        form.reset();
+        error.textContent = "";
+        if (!main.classList.contains("off")) (login.hidden ? desktop : form.elements.matricule).focus();
+      }
+
+      function logout() {
+        EG01GameState.update({ archivesAccount: null });
+        render();
+      }
+
+      function setPower(off) {
+        main.classList.toggle("off", off);
+        power.setAttribute("aria-pressed", String(!off));
+        document.querySelector(".screen").classList.toggle("boot", !off);
+        if (off) {
+          logout();
+          power.focus();
+        } else render();
+      }
+
+      power.addEventListener("click", () => setPower(!main.classList.contains("off")));
+      document.querySelector("#logout").addEventListener("click", logout);
+      document.querySelector(".back").addEventListener("click", () => location.assign("../index.html"));
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (EG01Archives.login(form.elements.matricule.value.trim(), form.elements.password.value)) {
+          render();
+        } else {
+          EG01Timer.applyPenalty(error, "Matricule ou mot de passe incorrect.");
+          form.elements.password.select();
+        }
+      });
+
+      window.addEventListener("pageshow", () => {
+        if (EG01Archives.canAccess("traitement") || EG01Archives.canAccess("reception")) setPower(false);
+        else render();
+      });
+      window.addEventListener("storage", () => {
+        if (displayedAccount !== EG01GameState.read().archivesAccount) render();
+      });
+    </script>
   </body>
 </html>
