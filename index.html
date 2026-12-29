@@ -172,6 +172,18 @@
     }
     .reset-game:focus-visible { outline: 3px solid #a65d20; outline-offset: 3px; }
 
+    #reset-panel {
+      width: min(100%, 400px);
+      padding: 12px;
+      border: 1px solid #8a7355;
+      border-radius: 5px;
+      background: #fff5df;
+      text-align: center;
+      font-size: 14px;
+    }
+    #reset-panel p { margin: 0 0 10px; }
+    #confirm-reset { background: #851e13; color: white; }
+
     @media (max-width: 400px), (max-height: 620px) {
       .status small { font-size: 10px; }
       .reset-game { font-size: 11px; padding: 6px; }
@@ -214,18 +226,38 @@
     </a>
   </main>
   <footer>
-    <button class="reset-game" id="reset-game" type="button">Réinitialiser la partie</button>
-    <a class="reset-game" href="jeu/admin.html">Administration</a>
+     <button class="reset-game" id="reset-game" type="button">Réinitialiser la partie</button>
+     <a class="reset-game" href="jeu/admin.html">Administration</a>
+     <section id="reset-panel" aria-labelledby="reset-question" hidden>
+       <p id="reset-question"><strong>Réinitialiser la partie ?</strong></p>
+       <p id="reset-warning">Toute votre progression sera perdue.</p>
+       <button class="reset-game" id="cancel-reset" type="button" aria-describedby="reset-warning">Annuler</button>
+       <button class="reset-game" id="confirm-reset" type="button">Confirmer</button>
+     </section>
   </footer>
   <script src="jeu/game-state.js"></script>
   <script src="config/timer.js"></script>
   <script src="jeu/timer.js"></script>
   <script>
-    document.getElementById("reset-game").addEventListener("click", function () {
-      if (window.confirm("Voulez-vous vraiment réinitialiser la partie ? Toute votre progression sera perdue.")) {
-        window.EG01GameState.reset();
-        window.location.reload();
-      }
+    const resetButton = document.getElementById("reset-game");
+    const resetPanel = document.getElementById("reset-panel");
+    const cancelReset = document.getElementById("cancel-reset");
+
+    function showResetPanel(show) {
+      resetButton.hidden = show;
+      resetPanel.hidden = !show;
+      if (show) cancelReset.focus();
+      else resetButton.focus();
+    }
+
+    resetButton.addEventListener("click", () => showResetPanel(true));
+    cancelReset.addEventListener("click", () => showResetPanel(false));
+    resetPanel.addEventListener("keydown", event => {
+      if (event.key === "Escape") showResetPanel(false);
+    });
+    document.getElementById("confirm-reset").addEventListener("click", () => {
+      window.EG01GameState.reset();
+      window.location.reload();
     });
   </script>
 </body>

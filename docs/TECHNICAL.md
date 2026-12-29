@@ -10,6 +10,19 @@ Les scripts classiques chargés par chaque page exposent leurs objets sur
 `window`. Ces objets sont propres à la page. Toutes les pages chargent `jeu/game-state.js` pour retrouver la progression après
 une navigation.
 
+### Panneaux superposés (#38)
+
+Pour les messages, récompenses et confirmations, afficher le contenu dans le
+document courant. Ne jamais utiliser `alert()`, `confirm()`, `prompt()` ni ouvrir
+une fenêtre ou un onglet pour afficher le contenu du jeu.
+
+Pour un panneau modal, reprendre le modèle de `#feedback` dans
+`jeu/machine.html` ou de `#mission-expiry` dans `jeu/timer.js`.
+La méthode `showModal()` superpose l’élément HTML `<dialog>` à la page
+sans ouvrir de fenêtre. Donner au panneau un nom accessible avec
+`aria-labelledby` et prévoir un bouton de fermeture. Pour une confirmation,
+Échap et Annuler doivent fermer le panneau sans valider l’action.
+
 ## 2. Configuration du jeu
 
 | Fichier | Objet lu | Page utilisatrice |
@@ -49,7 +62,7 @@ dans `localStorage` sous la clé `eg01.gameState`.
 | `read() → Object` | Lit la sauvegarde. Renvoie l’état initial si la clé manque, si le JSON est invalide ou si la valeur est nulle, primitive ou un tableau. |
 | `save(state: Object) → Object` | Remplace toute la sauvegarde et renvoie l’objet fourni. |
 | `update(changes: Object) → Object` | Fusionne les propriétés de premier niveau avec l’état lu, enregistre et renvoie le résultat. Un objet imbriqué fourni remplace la valeur précédente. |
-| `reset() → Object` | Supprime la clé et renvoie l’état initial. L’accueil appelle cette méthode après confirmation. |
+| `reset() → Object` | Supprime la clé et renvoie l’état initial. Seul le bouton Confirmer du panneau intégré à `index.html` déclenche la réinitialisation puis le rechargement. |
 
 `save` et `update` refusent les valeurs nulles, les primitives et les tableaux
 avec une `TypeError`. Les champs individuels ne sont pas validés. Les erreurs
