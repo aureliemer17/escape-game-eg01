@@ -38,8 +38,10 @@ conserver les zéros initiaux. Sa valeur contient `name` et `access`. Les destin
 direct (`"direct"`, bureaux et salle de pause) et les archives (`"archives"`)
 utilisent aussi `rewardCard` (ID de carte). L’accès `"direction"` ouvre `jeu/direction.html` sans carte. Une valeur d’accès absente ou inconnue bloque la destination.
 
-Pour les archives, `entryCode` est une chaîne de six chiffres correspondant à
-l’indice 11 de `config/hints-config.js`. L’objet facultatif `hints` associe des chaînes
+Pour les archives, `entryCode` est une chaîne de six chiffres.
+`authorizationHints` conserve les indices progressifs et la position de la solution
+pour leur futur affichage dans l’ascenseur (#37). Le service général ne les propose plus.
+L’objet facultatif `hints` associe des chaînes
 de six chiffres à leurs messages. Ces fausses pistes permettent de réessayer
 sans pénalité. Tout autre code incorrect entraîne une pénalité.
 Sans nom, carte ou code valide, la

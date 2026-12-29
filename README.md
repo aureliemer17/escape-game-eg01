@@ -32,13 +32,13 @@ et bloque ces accès jusqu’à la reprise avec START.
 ### Vérification manuelle
 
 1. Vérifier en portrait (320 × 568), en paysage (568 × 320) et sur ordinateur (1366 × 768) que le titre, le cadran et les deux boutons sont visibles sans défilement.
-2. Ouvrir Indice, saisir 11, effacer avec C puis saisir à nouveau 11 et valider avec OK.
+2. Ouvrir Indice, saisir 14, effacer avec C puis saisir à nouveau 14 et valider avec OK.
 3. Parcourir les indices. Sélectionner Solution, annuler, puis recommencer et confirmer. Fermer avec Échap.
-4. Essayer 99 (aucun indice), puis revenir à l’accueil.
+4. Essayer 11 (aucun indice), puis revenir à l’accueil.
 5. Ouvrir Machine. Tester C, une validation vide puis les numéros inconnus 11 et 12. Vérifier que le message se superpose au digicode sans déplacer les touches. Fermer le panneau avec Fermer, Échap ou un clic à l’extérieur. L’écran change de couleur et tremble pendant 280 ms avant que les chiffres disparaissent. Le tremblement est désactivé si la réduction des animations est demandée. Revenir au pupitre.
 6. Saisir 36 puis OK. Vérifier que les portes restent fermées quand on appuie sur le bouton d’appel. Activer le micro, autoriser son utilisation et essayer un mot incorrect puis « ascenseur » seul. Réactiver le micro si la session se termine. Vérifier l’ouverture des portes puis le fondu vers le panneau. Tester C à vide, 04 (OK désactivé), 029 (quatrième chiffre ignoré), C puis 2. Valider 042 et vérifier « Destination inconnue » puis `---`.
 7. Valider 124 (M. Varenne, carte 17), revenir au panneau vide, puis tester 321 (Mme Rivière, carte 33) et à nouveau 124. Actualiser, revenir à l’accueil et relancer la machine 36 après réouverture du navigateur. Vérifier l’accès direct au panneau. À l’accueil, réinitialiser la partie et confirmer. Appuyer sur START, relancer la machine 36, vérifier les portes fermées, choisir « Sans micro », essayer une mauvaise réponse puis saisir « ascenseur ». Vérifier le même enchaînement qu’au premier déverrouillage.
-8. Dans l’ascenseur, sélectionner 215 puis OK. Saisir quelques chiffres et effacer avec C. Essayer 174149 et 131105, puis répéter ces deux saisies. Vérifier les messages sans pénalité. Essayer 000000 et vérifier qu’une seule pénalité est appliquée. Saisir la solution de l’indice 11. La sixième touche doit révéler la carte 37. Actualiser et sélectionner à nouveau 215. Vérifier l’accès direct jusqu’à la réinitialisation.
+8. Dans l’ascenseur, sélectionner 215 puis OK. Saisir quelques chiffres et effacer avec C. Essayer 174149 et 131105, puis répéter ces deux saisies. Vérifier les messages sans pénalité. Essayer 000000 et vérifier qu’une seule pénalité est appliquée. Saisir le code d’autorisation 519223. La sixième touche doit révéler la carte 37. Actualiser et sélectionner à nouveau 215. Vérifier l’accès direct jusqu’à la réinitialisation.
 9. Ouvrir la machine 85 et allumer le terminal. Consulter les documents d’intégration. Essayer une combinaison incorrecte puis se connecter avec le badge et le mot de passe initial. Vérifier la référence affichée et ouvrir le traitement documentaire.
 10. Revenir au terminal, se déconnecter et essayer le compte de Delorme avec le trombinoscope, les carnets et la brochure. Ouvrir la boîte de réception et vérifier que le bouton Imprimer indique la carte Message bleue à prendre. Éteindre et rallumer le terminal pour vérifier la déconnexion.
 11. Ouvrir la machine 71. Tester une référence incorrecte, vérifier la pénalité puis effacer avec C. Saisir la référence obtenue sur la machine 85 et le code correspondant dans `pages.archives`. Valider, vérifier la carte annoncée puis revenir aux machines et à l’accueil.
@@ -46,7 +46,7 @@ et bloque ces accès jusqu’à la reprise avec START.
 
 La reconnaissance vocale dépend du navigateur, de ses autorisations et parfois d’un service en ligne. Le navigateur peut transmettre l’audio à ce service. Le jeu ne conserve aucune transcription. La saisie au clavier fonctionne sans microphone.
 
-Les huit cartes de `config/hints-config.js` sont provisoires. Chaque numéro renvoie à une liste `hints`. Le champ facultatif `solution` indique la position de la réponse à confirmer, à partir de 1. Les textes sont lisibles dans le fichier public. Leur cohérence avec les futures cartes physiques reste à valider.
+Les sept cartes de `config/hints-config.js` sont provisoires. Chaque numéro renvoie à une liste `hints`. Le champ facultatif `solution` indique la position de la réponse à confirmer, à partir de 1. Les textes sont lisibles dans le fichier public. Leur cohérence avec les futures cartes physiques reste à valider.
 
 Dans `config/config.js`, chaque machine est identifiée par son ID de carte et possède une URL relative à `jeu/machine.html`. Passer `available` à `true` lorsque la page correspondante est intégrée. Les codes de jeu du bloc `pages` sont publics.
 
