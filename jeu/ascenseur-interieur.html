@@ -126,7 +126,7 @@
       async function selectDestination() {
         const destination = destinations[code];
         setCode("");
-        if (!destination) {
+        if (!destination || (destination.requiresIncident && EG01GameState.read().dossierDestroyed !== true)) {
           EG01Timer.applyPenalty(errorText, "Destination inconnue.");
           return;
         }
