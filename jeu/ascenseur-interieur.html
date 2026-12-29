@@ -161,7 +161,8 @@
           return;
         }
         const hint = archives.hints?.[code];
-        EG01Timer.applyPenalty(errorText, hint || "Code incorrect. Réessayez.");
+        if (hint) errorText.textContent = hint;
+        else EG01Timer.applyPenalty(errorText, "Code incorrect. Réessayez.");
         setCode("");
       }
 
