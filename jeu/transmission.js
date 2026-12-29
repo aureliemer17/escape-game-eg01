@@ -35,7 +35,7 @@
     // Le champ date fournit AAAA-MM-JJ, indépendamment de la langue du navigateur.
     const enteredDate = date.value.split("-").reverse().join("/");
     if (enteredDate !== timer.archiveMessageDate || time.value !== archiveMessage.time) {
-      result.textContent = "Date ou heure incorrecte. Réessayez.";
+      EG01Timer.applyPenalty(result, "Date ou heure incorrecte. Réessayez.");
       return;
     }
 

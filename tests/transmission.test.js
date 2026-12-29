@@ -18,6 +18,7 @@ test("la transmission reprend l’instant de Delorme et conserve un seul accusé
   const initial = { dossierStatus: "RETRIEVED", dossierReference: "S-18.2" };
   let saved = JSON.stringify(initial);
   let writes = 0;
+  let penalties = 0;
   const context = {
     document: { querySelector: selector => elements[selector] },
     addEventListener(event, callback) { this[event] = callback; },
@@ -26,7 +27,13 @@ test("la transmission reprend l’instant de Delorme et conserve un seul accusé
       setItem(key, value) { saved = value; writes++; },
       removeItem() { saved = null; },
     },
-    EG01Timer: { read: () => ({ status: "running", archiveMessageDate: "26/12/2026" }) },
+    EG01Timer: {
+      read: () => ({ status: "running", archiveMessageDate: "26/12/2026" }),
+      applyPenalty(output, message) {
+        penalties++;
+        output.textContent = message;
+      },
+    },
   };
   context.window = context;
   for (const file of ["config/config.js", "jeu/game-state.js", "jeu/transmission.js"]) {
@@ -40,16 +47,19 @@ test("la transmission reprend l’instant de Delorme et conserve un seul accusé
 
   submit();
   assert.equal(elements.section.hidden, true);
+  assert.equal(penalties, 1);
   elements["#date"].value = "2026-12-26";
   archiveMessage.time = "09:05";
   submit();
   assert.equal(elements.section.hidden, true);
+  assert.equal(penalties, 2);
   assert.equal(writes, 0);
 
   elements["#time"].value = archiveMessage.time;
   transmission.rewardCard = 77;
   submit();
   submit();
+  assert.equal(penalties, 2);
   assert.equal(writes, 1);
   assert.deepEqual(JSON.parse(saved), { ...initial, archiveMessageSent: true });
   context.pageshow();
