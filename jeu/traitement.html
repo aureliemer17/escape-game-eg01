@@ -180,7 +180,7 @@
             message.textContent += ` Défaussez la carte ${copy}. Prenez la carte ${EG01Cards.numberOf(traitement.processedCard)}.`;
           }
         } else if (available) {
-          message.textContent = identified ? "Dossier identifié. Sélectionnez les opérations dans l’ordre." : "Identifiez le dossier récupéré.";
+          message.textContent = identified ? `Dossier ${currentReference} identifié. Sélectionnez les opérations dans l’ordre.` : "Identifiez le dossier récupéré.";
         } else {
           message.textContent = "Aucun dossier n’est disponible pour traitement.";
         }
@@ -197,7 +197,10 @@
         render();
         if (form.closest("[hidden]")) return;
         const expected = combinations[currentReference];
-        if (entered !== currentReference || !wheels.every((wheel, i) => wheel.value === expected[i])) {
+        // Les chiffres seuls restent une référence non ambiguë si une seule combinaison les utilise.
+        const shortMatches = Object.keys(combinations).filter(key => key.replace(/^[A-Z]-/, "") === entered);
+        const matchesReference = entered === currentReference || (shortMatches.length === 1 && shortMatches[0] === currentReference);
+        if (!matchesReference || !wheels.every((wheel, i) => wheel.value === expected[i])) {
           EG01Timer.applyPenalty(error, "Référence ou symboles incorrects.");
           return;
         }

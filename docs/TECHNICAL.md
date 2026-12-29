@@ -144,8 +144,9 @@ déjà retirées jusqu’à `reset()`. Pour les anciennes sauvegardes, la derni�
 référence connue sert d’historique initial. Pour les anciennes parties avec deux retraits,
 ressaisir une copie déjà détenue après destruction de l’original la réactive
 sans redistribuer sa carte. La réinitialisation supprime aussi la référence active.
-La référence affichée par la machine C024 reste définie dans
-`pages.ordinateur.reference`.
+La machine C024 affiche la référence du dossier actif (retiré ou traité) ;
+sans dossier actif, elle affiche la référence initiale de mission définie dans
+`pages.ordinateur.reference`. La copie n’est donc pas annoncée avant son retrait.
 
 ### Session du terminal C024 (#47)
 
@@ -208,6 +209,10 @@ Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via
 Dans `config/config.js`, `PUZZLE_CONFIG.pages.traitement.symbols` définit
 la liste ordonnée de symboles distincts des trois roues. `combinations` associe
 chaque référence à trois symboles de cette liste, de gauche à droite.
+Le terminal de traitement accepte la référence complète ou sa partie numérique
+si elle identifie une seule référence configurée (par exemple `18.2` pour
+`S-18.2`) ; celle-ci doit toujours correspondre au dossier actif. Après
+identification, le statut affiche la référence complète.
 L’identification reste locale à la page et expire au changement de dossier
 ou au retour par l’historique.
 
