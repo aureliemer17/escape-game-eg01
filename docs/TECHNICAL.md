@@ -15,7 +15,6 @@ une navigation.
 | Fichier | Objet lu | Page utilisatrice |
 | --- | --- | --- |
 | `config/config.js` | `window.PUZZLE_CONFIG.machines["10"]` | `jeu/machine.html` |
-| `config/config.js` | `window.PUZZLE_CONFIG.pages.boiteACle.entryCode` | `config/destinations.js` (Archives) |
 | `config/direction.js` | `window.DIRECTION_DIALOGUES` | `jeu/direction.html` |
 | `config/destinations.js` | `window.ELEVATOR_DESTINATIONS` | `jeu/ascenseur-interieur.html` |
 
@@ -26,12 +25,12 @@ conserver les zéros initiaux. Sa valeur contient `name` et `access`. Les destin
 direct (`"direct"`, bureaux et salle de pause) et les archives (`"archives"`)
 utilisent aussi `rewardCard` (entier positif). L’accès `"direction"` ouvre `jeu/direction.html` sans carte. Une valeur d’accès absente ou inconnue bloque la destination.
 
-Pour les archives, `entryCode` est une chaîne de six chiffres qui reprend
-le code de la boîte à clés. L’objet facultatif `hints` associe des chaînes
+Pour les archives, `entryCode` est une chaîne de six chiffres correspondant à
+l’indice 11 de `config/hints-config.js`. L’objet facultatif `hints` associe des chaînes
 de six chiffres à leurs messages. Sans nom, carte ou code valide, la
 destination reste indisponible, même après autorisation.
 
-La page intérieure charge `config/config.js` puis le fichier des destinations par `<script src="../config/destinations.js"></script>`
+La page intérieure charge le fichier des destinations par `<script src="../config/destinations.js"></script>`
 avant le script du panneau. Ce chargement direct fonctionne en `file://`.
 Si l’objet est absent, la validation reste désactivée.
 
@@ -103,7 +102,7 @@ jusqu’au contrôle, vérifier à nouveau sur `pageshow`, `storage` et avant le
 actions. Ces droits de jeu côté navigateur ne protègent aucune donnée réelle.
 
 Test ciblé sans dépendance depuis la racine avec Node.js 18 ou supérieur
-via `node --test tests/archives-session.test.js tests/archive-message.test.js`.
+via `node --test tests/*.test.js`.
 
 ### Boîte de réception de Delorme (#48)
 
