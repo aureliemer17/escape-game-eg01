@@ -105,6 +105,15 @@ actions. Ces droits de jeu côté navigateur ne protègent aucune donnée réell
 Test ciblé sans dépendance depuis la racine avec Node.js 18 ou supérieur
 via `node --test tests/archives-session.test.js`.
 
+### Boîte de réception de Delorme (#48)
+
+Dans `config/config.js`, `PUZZLE_CONFIG.pages.archiveMessage` regroupe le texte
+fixe (`body`) et la carte Message bleue (`rewardCard`). Les chaînes `date`
+(JJ/MM/AAAA) et `time` (HH:MM sur 24 heures) sont la source commune pour
+le terminal et la future transmission. Choisir une réception antérieure
+à l’intégration des recrues. La consultation et l’impression simulée
+ne modifient pas la sauvegarde.
+
 ### Traitement documentaire (#34, #50, #39)
 
 Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via
