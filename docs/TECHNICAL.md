@@ -53,6 +53,29 @@ dans `localStorage` sous la clé `eg01.gameState`.
 avec une `TypeError`. Les champs individuels ne sont pas validés. Les erreurs
 d’accès à `localStorage` ou d’écriture ne sont pas interceptées.
 
+### Administration de la sauvegarde (#59)
+
+Le lien temporaire de `index.html` ouvre `jeu/admin.html` sans authentification.
+Ajouter `hidden` au lien pour le masquer. La page reste accessible par son URL.
+
+Dans `jeu/admin.js`, ajouter les champs à `groups` avec leur chemin, leur
+description et leur type ou liste de choix. La page lit `EG01GameState.read()`
+à l’ouverture et à l’annulation. `EG01GameState.withdrawnReferences(state)`
+fournit le même historique que la console pour les anciennes sauvegardes.
+Après validation du formulaire, un seul `update` applique les changements.
+La réinitialisation reste sur l’accueil.
+
+L’attribut `data-read-only` du script `timer.js` désactive le démarrage de
+l’interface, les redirections et les alertes. `EG01Timer.checkDuration(ms)`
+lève une `RangeError` si la durée est négative ou n’est pas un entier sûr.
+Le temps restant accepte aussi les entiers négatifs.
+
+Les compteurs affichés correspondent à `timer.updatedAt` (saisi en UTC).
+Une modification du chrono reprend les cumuls courants de `EG01Timer.read()`
+avant d’appliquer les valeurs modifiées. Saisir un autre horodatage permet
+de fixer explicitement la base de calcul à partir des compteurs affichés.
+Les changements hors chrono conservent le chrono sauvegardé tel quel.
+
 ### Dossier et direction (#21)
 
 Les anciennes sauvegardes sans `dossierStatus` reçoivent la valeur initiale
