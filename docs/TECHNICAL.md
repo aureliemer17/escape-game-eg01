@@ -47,7 +47,7 @@ dans `localStorage` sous la clé `eg01.gameState`.
 | `read() → Object` | Lit la sauvegarde. Renvoie l’état initial si la clé manque, si le JSON est invalide ou si la valeur est nulle, primitive ou un tableau. |
 | `save(state: Object) → Object` | Remplace toute la sauvegarde et renvoie l’objet fourni. |
 | `update(changes: Object) → Object` | Fusionne les propriétés de premier niveau avec l’état lu, enregistre et renvoie le résultat. Un objet imbriqué fourni remplace la valeur précédente. |
-| `reset() → Object` | Supprime la clé et renvoie l’état initial. L’accueil appelle cette méthode après confirmation. |
+| `reset() → Object` | Supprime la clé et renvoie l’état initial. Seul le bouton Confirmer du panneau intégré à `index.html` déclenche la réinitialisation puis le rechargement. |
 
 `save` et `update` refusent les valeurs nulles, les primitives et les tableaux
 avec une `TypeError`. Les champs individuels ne sont pas validés. Les erreurs
