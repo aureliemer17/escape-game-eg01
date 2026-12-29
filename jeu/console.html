@@ -173,7 +173,7 @@
           return;
         }
 
-        const withdrawn = state.withdrawnReferences ?? (state.dossierReference ? [state.dossierReference] : []);
+        const withdrawn = EG01GameState.withdrawnReferences(state);
         if (withdrawn.includes(key)) {
           // Une copie retirée avant la perte de l’original reste en possession du joueur.
           if (dossier.mission && state.dossierStatus === "NOT_RETRIEVED") {

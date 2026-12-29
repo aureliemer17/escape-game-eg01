@@ -159,9 +159,9 @@
       border-radius: 15px;
     }
 
+    footer { display: flex; align-items: center; gap: 8px; }
     .reset-game {
-      margin: 0 auto;
-      padding: 8px 12px;
+      padding: 8px;
       border: 1px solid #8a7355;
       border-radius: 5px;
       background: #fff5df;
@@ -186,6 +186,7 @@
 
     @media (max-width: 400px), (max-height: 620px) {
       .status small { font-size: 10px; }
+      .reset-game { font-size: 11px; padding: 6px; }
     }
     @media (max-height: 620px) {
       body { padding: 8px 12px; }
@@ -195,7 +196,7 @@
         width: min(100%, clamp(300px, 85svh, 510px));
         min-height: 0;
         aspect-ratio: 1.5;
-        margin: 12px auto;
+        margin: 6px auto;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -224,13 +225,16 @@
       <span class="label">Machine</span>
     </a>
   </main>
-  <button class="reset-game" id="reset-game" type="button">Réinitialiser la partie</button>
-  <section id="reset-panel" aria-labelledby="reset-question" hidden>
-    <p id="reset-question"><strong>Réinitialiser la partie ?</strong></p>
-    <p id="reset-warning">Toute votre progression sera perdue.</p>
-    <button class="reset-game" id="cancel-reset" type="button" aria-describedby="reset-warning">Annuler</button>
-    <button class="reset-game" id="confirm-reset" type="button">Confirmer</button>
-  </section>
+  <footer>
+     <button class="reset-game" id="reset-game" type="button">Réinitialiser la partie</button>
+     <a class="reset-game" href="jeu/admin.html">Administration</a>
+     <section id="reset-panel" aria-labelledby="reset-question" hidden>
+       <p id="reset-question"><strong>Réinitialiser la partie ?</strong></p>
+       <p id="reset-warning">Toute votre progression sera perdue.</p>
+       <button class="reset-game" id="cancel-reset" type="button" aria-describedby="reset-warning">Annuler</button>
+       <button class="reset-game" id="confirm-reset" type="button">Confirmer</button>
+     </section>
+  </footer>
   <script src="jeu/game-state.js"></script>
   <script src="config/timer.js"></script>
   <script src="jeu/timer.js"></script>

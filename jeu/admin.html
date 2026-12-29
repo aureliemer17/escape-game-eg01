@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration — EG01</title>
+  <style>
+    body { font: 1rem/1.45 system-ui, sans-serif; max-width: 48rem; margin: auto; padding: 1rem; color: #30261d; }
+    h1 { font-size: 1.5rem; }
+    fieldset { margin: 1rem 0; min-width: 0; border: 1px solid #aa9477; }
+    legend { font-weight: bold; }
+    label { display: grid; grid-template-columns: 1fr minmax(0, 45%); gap: .5rem; align-items: center; padding: .5rem 0; }
+    code { display: block; font-weight: bold; overflow-wrap: anywhere; }
+    input, select, textarea, button { font: inherit; padding: .35rem; min-width: 0; }
+    input[type=checkbox] { justify-self: start; width: 1.25rem; height: 1.25rem; }
+    button { cursor: pointer; margin-bottom: .35rem; }
+    [type=submit] { background: #403122; color: white; }
+    [aria-invalid=true] { outline: 2px solid #ac1515; }
+    footer { position: sticky; bottom: 0; background: white; padding: .5rem 0; }
+    @media (max-width: 38rem) { label { grid-template-columns: 100%; } }
+  </style>
+</head>
+<body>
+  <a href="../index.html">Retour à l’accueil</a>
+  <h1>Administration de la partie</h1>
+  <p>Les compteurs correspondent à la dernière sauvegarde. Le temps continue de passer si la partie est en cours.</p>
+  <form novalidate autocomplete="off">
+    <div id="fields"></div>
+    <footer>
+      <button type="submit">Enregistrer les modifications</button>
+      <button type="button" id="cancel">Annuler les modifications</button>
+      <div role="status"></div>
+    </footer>
+  </form>
+  <script src="../config/config.js"></script>
+  <script src="../config/direction.js"></script>
+  <script src="../config/timer.js"></script>
+  <script src="game-state.js"></script>
+  <script src="timer.js" data-read-only></script>
+  <script src="admin.js"></script>
+</body>
+</html>

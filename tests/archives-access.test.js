@@ -20,3 +20,9 @@ test("le numéro 11 reste un indice pour les archives sans ouvrir de machine", (
   assert.ok(hints[solution - 1].includes(archives.entryCode));
   assert.equal(archives.rewardCard, 37);
 });
+
+test("seules les deux fausses pistes des archives donnent un indice sans pénalité", () => {
+  const { hints } = load("config/destinations.js").ELEVATOR_DESTINATIONS["903"];
+  assert.deepEqual(Object.keys(hints).sort(), ["131105", "174149"]);
+  for (const message of Object.values(hints)) assert.match(message, /\S/);
+});
