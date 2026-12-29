@@ -139,6 +139,11 @@ Le panneau utilise la chaîne saisie comme clé de
 `window.ELEVATOR_DESTINATIONS[code]`. La saisie et la récompense affichée
 restent locales à la page. Aucune visite n’est enregistrée.
 
+Avec `requiresIncident: true` dans `config/destinations.js`, le panneau
+traite la destination comme inconnue tant que
+`EG01GameState.read().dossierDestroyed !== true` (#39). Il vérifie ce champ
+à chaque validation, puis applique le mode d’accès configuré (#23).
+
 Pour les [archives (#22)](https://github.com/aureliemer17/escape-game-eg01/issues/22),
 seul `EG01GameState.read().archivesAutorisees === true` autorise l’accès direct.
 La validation enregistre `EG01GameState.update({ archivesAutorisees: true })`.
