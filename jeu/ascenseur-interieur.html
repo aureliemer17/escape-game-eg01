@@ -82,6 +82,8 @@
       </section>
       <a href="../index.html">← Retour à l’accueil</a>
     </main>
+    <script src="../config/cards.js"></script>
+    <script src="cards.js"></script>
     <script src="../config/destinations.js"></script>
     <script>
       const panel = document.querySelector("#panel");
@@ -116,7 +118,7 @@
 
       function showReward(destination) {
         document.querySelector("#destination").textContent = destination.name;
-        document.querySelector("#card").textContent = destination.rewardCard;
+        document.querySelector("#card").textContent = EG01Cards.numberOf(destination.rewardCard);
         panel.hidden = true;
         reward.hidden = false;
         document.querySelector("#back").focus();
@@ -138,13 +140,16 @@
           location.replace("direction.html");
           return;
         }
+        if (!EG01Cards.has(destination.rewardCard)) {
+          errorText.textContent = "Destination indisponible.";
+          return;
+        }
         if (destination.access === "direct") {
           showReward(destination);
           return;
         }
         if (destination.access !== "archives" ||
             typeof destination.name !== "string" || !destination.name.trim() ||
-            !Number.isInteger(destination.rewardCard) || destination.rewardCard <= 0 ||
             typeof destination.entryCode !== "string" || !/^\d{6}$/.test(destination.entryCode)) {
           errorText.textContent = "Destination indisponible.";
           return;

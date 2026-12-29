@@ -36,10 +36,10 @@ test("la transmission reprend l’instant de Delorme et conserve un seul accusé
     },
   };
   context.window = context;
-  for (const file of ["config/config.js", "jeu/game-state.js", "jeu/transmission.js"]) {
+  for (const file of ["config/cards.js", "jeu/cards.js", "config/config.js", "jeu/game-state.js", "jeu/transmission.js"]) {
     runInNewContext(readFileSync(file, "utf8"), context);
   }
-  const { archiveMessage, transmission } = context.PUZZLE_CONFIG.pages;
+  const { archiveMessage } = context.PUZZLE_CONFIG.pages;
   const submit = () => elements.form.submit({ preventDefault() {} });
   context.pageshow();
   assert.equal(elements["#message"].textContent, archiveMessage.body);
@@ -56,7 +56,6 @@ test("la transmission reprend l’instant de Delorme et conserve un seul accusé
   assert.equal(writes, 0);
 
   elements["#time"].value = archiveMessage.time;
-  transmission.rewardCard = 77;
   submit();
   submit();
   assert.equal(penalties, 2);
@@ -64,7 +63,7 @@ test("la transmission reprend l’instant de Delorme et conserve un seul accusé
   assert.deepEqual(JSON.parse(saved), { ...initial, archiveMessageSent: true });
   context.pageshow();
   assert.equal(elements.section.hidden, false);
-  assert.equal(elements["#card"].textContent, "Prenez la carte 77");
+  assert.equal(elements["#card"].textContent, `Prenez la carte ${context.EG01Cards.numberOf("C042")}`);
 
   context.EG01GameState.reset();
   context.pageshow();

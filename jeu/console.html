@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Machine 41 — Pupitre des archives</title>
+    <title>Pupitre des archives</title>
     <link rel="stylesheet" href="timer.css">
     <style>
       * { box-sizing: border-box; }
@@ -58,6 +58,8 @@
       </section>
       <a href="machine.html">Retour aux machines</a>
     </main>
+    <script src="../config/cards.js"></script>
+    <script src="cards.js"></script>
     <script src="../config/config.js"></script>
     <script src="../config/timer.js"></script>
     <script src="game-state.js"></script>
@@ -191,7 +193,7 @@
           }
         }
         EG01GameState.update(changes);
-        result.textContent = `Piochez la carte ${dossier.rewardCard}.`;
+        result.textContent = `Piochez la carte ${EG01Cards.numberOf(dossier.rewardCard)}.`;
       });
     </script>
   </body>

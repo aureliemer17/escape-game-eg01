@@ -27,7 +27,7 @@ sans ouvrir de fenêtre. Donner au panneau un nom accessible avec
 
 | Fichier | Objet lu | Page utilisatrice |
 | --- | --- | --- |
-| `config/config.js` | `window.PUZZLE_CONFIG.machines["10"]` | `jeu/machine.html` |
+| `config/config.js` | `window.PUZZLE_CONFIG.machines.C020` | `jeu/machine.html` |
 | `config/direction.js` | `window.DIRECTION_DIALOGUES` | `jeu/direction.html` |
 | `config/destinations.js` | `window.ELEVATOR_DESTINATIONS` | `jeu/ascenseur-interieur.html` |
 
@@ -36,7 +36,7 @@ au sélecteur). Les destinations se modifient uniquement dans
 `config/destinations.js`. Chaque clé est une chaîne de trois chiffres pour
 conserver les zéros initiaux. Sa valeur contient `name` et `access`. Les destinations à accès
 direct (`"direct"`, bureaux et salle de pause) et les archives (`"archives"`)
-utilisent aussi `rewardCard` (entier positif). L’accès `"direction"` ouvre `jeu/direction.html` sans carte. Une valeur d’accès absente ou inconnue bloque la destination.
+utilisent aussi `rewardCard` (ID de carte). L’accès `"direction"` ouvre `jeu/direction.html` sans carte. Une valeur d’accès absente ou inconnue bloque la destination.
 
 Pour les archives, `entryCode` est une chaîne de six chiffres correspondant à
 l’indice 11 de `config/hints-config.js`. L’objet facultatif `hints` associe des chaînes
@@ -48,6 +48,28 @@ destination reste indisponible, même après autorisation.
 La page intérieure charge le fichier des destinations par `<script src="../config/destinations.js"></script>`
 avant le script du panneau. Ce chargement direct fonctionne en `file://`.
 Si l’objet est absent, la validation reste désactivée.
+
+### Cartes et machines (#69)
+
+Charger `config/cards.js` puis `jeu/cards.js` avant les scripts consommateurs.
+Les clés de `machines`, les récompenses et les cartes à défausser utilisent
+les ID stables. `window.EG01Cards.idOf(numero)` accepte un entier (y compris 0)
+et renvoie `undefined` pour un numéro réservé ou inconnu. `has(id)` vérifie
+que la carte est jouable. `numberOf(id)` renvoie son numéro ou lève une erreur.
+Le chargement rejette les ID, numéros et noms courts en double, réservations incluses.
+
+Pour régénérer le fichier, exporter l’onglet Cartes de « EG01 - Cartes » en CSV
+UTF-8 hors du dépôt. Depuis la racine, avec Python 3 et Node.js 18 ou supérieur :
+
+```sh
+python3 scripts/cards.py /tmp/Cartes.csv > /tmp/cards.js && cp /tmp/cards.js config/cards.js
+node --test tests/*.test.js
+git diff -- config/cards.js
+```
+
+Vérifier le diff et corriger toute collision ou référence manquante avant publication.
+Seules les colonnes `ID`, `All numbers` et `Nom court machine` (Z) alimentent
+`window.CARDS`. Ne pas versionner le CSV. Le jeu ne contacte jamais Google pour ces données.
 
 ## 3. Gestion de l’état de partie
 
@@ -116,10 +138,10 @@ déjà retirées jusqu’à `reset()`. Pour les anciennes sauvegardes, la derni�
 référence connue sert d’historique initial. Pour les sauvegardes antérieures au dialogue,
 ressaisir une copie déjà détenue après destruction de l’original la réactive
 sans redistribuer sa carte. La réinitialisation supprime aussi la référence active.
-La référence affichée par la machine 46 reste définie dans
+La référence affichée par la machine C024 reste définie dans
 `pages.ordinateur.reference`.
 
-### Session du terminal 46 (#47)
+### Session du terminal C024 (#47)
 
 Dans `config/config.js`, `PUZZLE_CONFIG.pages.ordinateur` fournit les
 matricules de jeu (`recrues.matricule`, `delorme.matricule`) et les données des
@@ -145,8 +167,8 @@ via `node --test tests/*.test.js`.
 ### Boîte de réception de Delorme (#48)
 
 Dans `config/config.js`, `PUZZLE_CONFIG.pages.archiveMessage` regroupe le texte
-fixe (`body`), l’heure (`time`, HH:MM) et le numéro joueur (`rewardCard`, 51
-pour C040). Seul ce numéro figure dans la consigne d’impression.
+fixe (`body`), l’heure (`time`, HH:MM) et l’ID de la carte à imprimer
+(`rewardCard`, C040). La consigne affiche son numéro.
 
 Au premier START, le chrono soustrait `TIMER_CONFIG.archiveMessageDaysBeforeStart`
 jours calendaires à la date locale et conserve le résultat jusqu’à la
@@ -157,14 +179,14 @@ Pour les anciennes parties, le chrono reconstitue le départ comme pour
 
 ### Transmission temporelle (#49)
 
-La machine 99 (C041) charge `jeu/transmission.html`. Elle reprend le corps
+La machine C041 charge `jeu/transmission.html`. Elle reprend le corps
 et l’heure de `pages.archiveMessage`. Le champ date natif fournit AAAA-MM-JJ,
 converti en JJ/MM/AAAA sans changement de fuseau pour la comparaison avec
 `EG01Timer.read().archiveMessageDate`.
 
 La première réussite enregistre uniquement `archiveMessageSent: true` via
 `EG01GameState.update`. À la reprise, ce booléen suffit à réafficher l’accusé
-et `pages.transmission.rewardCard` (numéro joueur de C042). Son absence après
+et le numéro de `pages.transmission.rewardCard` (C042). Son absence après
 `reset()` ou dans une ancienne sauvegarde masque l’accusé. Le retrait des
 dossiers reste indépendant de cet état.
 
@@ -187,7 +209,9 @@ Dans le même objet, `operations` ordonne les boutons et `varenne` définit
 la séquence exacte dont le dernier élément valide la saisie. `incident`
 regroupe les textes, la référence destructible et la carte du rapport.
 Le panneau remplace `{dossier}` par la carte des archives pour cette
-référence et `{rapport}` par `incident.rewardCard`.
+référence et `{rapport}` par le numéro de `incident.rewardCard`.
+Pour la copie traitée, le statut indique la carte à défausser à partir de la
+référence retirée et la carte à prendre via `traitement.processedCard`.
 
 Le traitement revérifie la référence et l’état avant chaque opération.
 La destruction enregistre en une écriture `dossierDestroyed: true`,

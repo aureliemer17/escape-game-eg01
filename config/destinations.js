@@ -2,32 +2,32 @@ window.ELEVATOR_DESTINATIONS = {
   "124": {
     "access": "direct",
     "name": "Bureau de M. Varenne",
-    "rewardCard": 33
+    "rewardCard": "C009"
   },
   "321": {
     "access": "direct",
     "name": "Bureau de Mme Rivière",
-    "rewardCard": 17
+    "rewardCard": "C021"
   },
   "456": {
     "access": "direct",
     "name": "Salle de pause",
-    "rewardCard": 23 // C012
+    "rewardCard": "C012"
   },
   "472": {
     "access": "direct",
     "requiresIncident": true,
     "name": "Salle de transmission (-2)",
-    "rewardCard": 47 // C033, numéro provisoire
+    "rewardCard": "C033"
   },
-  "904": {
+  "501": {
     "access": "direction",
     "name": "Direction"
   },
-  "903": {
+  "215": {
     "access": "archives",
     "name": "Archives",
-    "rewardCard": 37,
+    "rewardCard": "C023",
     "entryCode": "519223",
     "hints": {
       "174149": "Bien tenté mais 4 n'est pas le bon indice.",
