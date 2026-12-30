@@ -119,6 +119,7 @@
       const wheels = [];
       let currentReference = null;
       let identified = false;
+      let completedReference = null;
 
       for (let i = 0; i < 3; i++) {
         const wheel = document.querySelector("#wheel").content.cloneNode(true);
@@ -144,6 +145,7 @@
           return;
         }
         const { dossierStatus, dossierReference, dossierDestroyed } = EG01GameState.read();
+        if (dossierStatus !== "PROCESSED" || dossierReference !== completedReference) completedReference = null;
         const available = dossierStatus === "RETRIEVED" && Object.hasOwn(combinations, dossierReference)
           && !(dossierDestroyed && dossierReference === incident.reference);
         const nextReference = available ? dossierReference : null;
@@ -174,13 +176,11 @@
         review.hidden = !dossierDestroyed || (view !== "entry" && view !== "dialogue");
         resume.hidden = view !== "dialogue" || awaitingCopy;
         if (dossierStatus === "PROCESSED") {
-          message.textContent = "Le dossier a déjà été traité. Il est prêt à être présenté au directeur.";
-          if (dossierReference && dossierReference !== incident.reference && archives[dossierReference]) {
-            const copy = EG01Cards.numberOf(archives[dossierReference].rewardCard);
-            message.textContent += ` Défaussez la carte ${copy}. Prenez la carte ${EG01Cards.numberOf(traitement.processedCard)}.`;
-          }
+          message.textContent = completedReference
+            ? `Le dossier a bien été traité. Il est prêt à être présenté au directeur. Piochez la carte ${EG01Cards.numberOf(traitement.processedCard)}.`
+            : "Le dossier a déjà été traité. Il est prêt à être présenté au directeur.";
         } else if (available) {
-          message.textContent = identified ? "Dossier identifié. Sélectionnez les opérations dans l’ordre." : "Identifiez le dossier récupéré.";
+          message.textContent = identified ? `Dossier ${currentReference} identifié. Sélectionnez les opérations dans l’ordre.` : "Identifiez le dossier récupéré.";
         } else {
           message.textContent = "Aucun dossier n’est disponible pour traitement.";
         }
@@ -197,7 +197,10 @@
         render();
         if (form.closest("[hidden]")) return;
         const expected = combinations[currentReference];
-        if (entered !== currentReference || !wheels.every((wheel, i) => wheel.value === expected[i])) {
+        // Les chiffres seuls restent une référence non ambiguë si une seule combinaison les utilise.
+        const shortMatches = Object.keys(combinations).filter(key => key.replace(/^[A-Z]-/, "") === entered);
+        const matchesReference = entered === currentReference || (shortMatches.length === 1 && shortMatches[0] === currentReference);
+        if (!matchesReference || !wheels.every((wheel, i) => wheel.value === expected[i])) {
           EG01Timer.applyPenalty(error, "Référence ou symboles incorrects.");
           return;
         }
@@ -219,6 +222,7 @@
         selected.length = 0;
         if (official && currentReference !== incident.reference) {
           EG01GameState.update({ dossierStatus: "PROCESSED" });
+          completedReference = currentReference;
           render(true);
           outcome.textContent = message.textContent;
           feedback.showModal();
@@ -274,7 +278,10 @@
       });
 
       window.addEventListener("pagehide", () => { document.querySelector("main").hidden = true; });
-      window.addEventListener("pageshow", () => render(true));
+      window.addEventListener("pageshow", () => {
+        completedReference = null;
+        render(true);
+      });
       window.addEventListener("storage", () => render());
     </script>
   </body>

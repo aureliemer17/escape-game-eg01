@@ -18,8 +18,8 @@ function start() {
   }
   const state = context.EG01GameState;
   state.update({ timer: { status: "running", integrationMonth: "032025" } });
-  context.EG01Timer = { read: () => state.read().timer };
-  return { ...context.EG01Archives, state, config: context.PUZZLE_CONFIG.pages.ordinateur };
+  context.EG01Timer = { read: () => state.read().timer ?? { status: "idle" } };
+  return { ...context.EG01Archives, state, config: context.PUZZLE_CONFIG.pages.ordinateur, context };
 }
 
 test("les droits dépendent du compte et de la partie en cours", () => {
@@ -51,4 +51,42 @@ test("les identifiants configurés conservent leurs zéros initiaux", () => {
   config.delorme = { matricule: "0002", month: "09" };
   config.inaugurationYear = "1999";
   assert.equal(login("0002", "091999"), true);
+});
+
+test("le terminal des recrues ouvre le traitement sans annoncer la référence du dossier", () => {
+  const { login, state, config, context } = start();
+  const elements = new Map();
+  function element(selector) {
+    if (!elements.has(selector)) elements.set(selector, {
+      addEventListener(event, callback) { this[event] = callback; },
+      setAttribute() {}, reset() {}, focus() {},
+      classList: { toggle() {}, contains: () => false },
+      querySelector: element,
+      elements: { matricule: { focus() {} } },
+    });
+    return elements.get(selector);
+  }
+  context.document = { querySelector: element };
+  context.addEventListener = (event, callback) => { context[event] = callback; };
+  assert.equal(login(config.recrues.matricule, "032025"), true);
+  const html = readFileSync("jeu/ordinateur.html", "utf8");
+  assert.doesNotMatch(html, /Référence d’archive à noter|id="reference"|querySelector\("#reference"\)/);
+  assert.match(html, /href="traitement.html"/);
+  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
+  context.pageshow();
+  assert.equal(element("#recrues").hidden, false);
+
+  state.update({ dossierDestroyed: true, dossierReference: null, dossierStatus: "NOT_RETRIEVED" });
+  context.pageshow();
+  assert.equal(element("#recrues").hidden, false);
+
+  state.update({ dossierReference: "S-18.2", dossierStatus: "RETRIEVED" });
+  context.storage();
+  assert.equal(element("#recrues").hidden, false);
+  context.pageshow();
+  assert.equal(element("#recrues").hidden, false);
+
+  state.reset();
+  context.storage();
+  assert.equal(element("#recrues").hidden, true);
 });

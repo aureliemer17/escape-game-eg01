@@ -272,7 +272,6 @@
           <section id="desktop" hidden tabindex="-1">
             <h1></h1>
             <div id="recrues" hidden>
-              <p>Référence d’archive à noter · <strong id="reference"></strong></p>
               <a href="traitement.html">Traitement documentaire</a>
             </div>
             <div id="delorme" hidden>
@@ -311,7 +310,6 @@
       document.querySelector("#badge").textContent = config.recrues.matricule;
       document.querySelector("#directory").textContent = config.delorme.matricule;
       document.querySelector("#year").textContent = config.inaugurationYear;
-      document.querySelector("#reference").textContent = config.reference;
 
       const archiveMessage = window.PUZZLE_CONFIG.pages.archiveMessage;
       const inbox = document.querySelector("#inbox");

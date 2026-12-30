@@ -144,8 +144,8 @@ déjà retirées jusqu’à `reset()`. Pour les anciennes sauvegardes, la derni�
 référence connue sert d’historique initial. Pour les anciennes parties avec deux retraits,
 ressaisir une copie déjà détenue après destruction de l’original la réactive
 sans redistribuer sa carte. La réinitialisation supprime aussi la référence active.
-La référence affichée par la machine C024 reste définie dans
-`pages.ordinateur.reference`.
+La machine C024 ne dévoile pas de référence de dossier à la connexion :
+les recrues ouvrent le traitement documentaire et saisissent la référence.
 
 ### Session du terminal C024 (#47)
 
@@ -208,6 +208,10 @@ Depuis `jeu/ordinateur.html`, `jeu/traitement.html` lit `dossierStatus` via
 Dans `config/config.js`, `PUZZLE_CONFIG.pages.traitement.symbols` définit
 la liste ordonnée de symboles distincts des trois roues. `combinations` associe
 chaque référence à trois symboles de cette liste, de gauche à droite.
+Le terminal de traitement accepte la référence complète ou sa partie numérique
+si elle identifie une seule référence configurée (par exemple `18.2` pour
+`S-18.2`) ; celle-ci doit toujours correspondre au dossier actif. Après
+identification, le statut affiche la référence complète.
 L’identification reste locale à la page et expire au changement de dossier
 ou au retour par l’historique.
 
@@ -217,8 +221,11 @@ commune déclenche la validation. `incident`
 regroupe les textes, la référence destructible et la carte du rapport.
 Le panneau remplace `{dossier}` par la carte des archives pour cette
 référence et `{rapport}` par le numéro de `incident.rewardCard`.
-Pour la copie traitée, le statut indique la carte à défausser à partir de la
-référence retirée et la carte à prendre via `traitement.processedCard`.
+À la première réussite de la procédure sur la copie, le statut et le panneau
+confirment le traitement et indiquent la carte à piocher via
+`traitement.processedCard`. Cette confirmation est locale à la visite en cours ;
+au retour sur l’application, le statut indique uniquement que le dossier a
+déjà été traité, sans répéter la consigne de pioche ou de défausse.
 
 Le traitement revérifie la référence et l’état avant chaque opération.
 La destruction enregistre en une écriture `dossierDestroyed: true`,
