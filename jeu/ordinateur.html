@@ -272,7 +272,6 @@
           <section id="desktop" hidden tabindex="-1">
             <h1></h1>
             <div id="recrues" hidden>
-              <p>Référence d’archive à noter · <strong id="reference"></strong></p>
               <a href="traitement.html">Traitement documentaire</a>
             </div>
             <div id="delorme" hidden>
@@ -311,11 +310,6 @@
       document.querySelector("#badge").textContent = config.recrues.matricule;
       document.querySelector("#directory").textContent = config.delorme.matricule;
       document.querySelector("#year").textContent = config.inaugurationYear;
-      const reference = document.querySelector("#reference");
-      function renderReference(state) {
-        const hasDossier = state.dossierStatus === "RETRIEVED" || state.dossierStatus === "PROCESSED";
-        reference.textContent = hasDossier && state.dossierReference ? state.dossierReference : config.reference;
-      }
 
       const archiveMessage = window.PUZZLE_CONFIG.pages.archiveMessage;
       const inbox = document.querySelector("#inbox");
@@ -342,9 +336,7 @@
       let displayedAccount;
       function render() {
         showMail(false);
-        const state = EG01GameState.read();
-        const account = state.archivesAccount;
-        renderReference(state);
+        const account = EG01GameState.read().archivesAccount;
         displayedAccount = account;
         const recruits = EG01Archives.canAccess("traitement");
         const delorme = EG01Archives.canAccess("reception");
@@ -393,9 +385,7 @@
         else render();
       });
       window.addEventListener("storage", () => {
-        const state = EG01GameState.read();
-        renderReference(state);
-        if (displayedAccount !== state.archivesAccount ||
+        if (displayedAccount !== EG01GameState.read().archivesAccount ||
             (!mail.hidden && !EG01Archives.canAccess("reception"))) render();
       });
     </script>

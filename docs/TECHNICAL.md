@@ -144,9 +144,8 @@ déjà retirées jusqu’à `reset()`. Pour les anciennes sauvegardes, la derni�
 référence connue sert d’historique initial. Pour les anciennes parties avec deux retraits,
 ressaisir une copie déjà détenue après destruction de l’original la réactive
 sans redistribuer sa carte. La réinitialisation supprime aussi la référence active.
-La machine C024 affiche la référence du dossier actif (retiré ou traité) ;
-sans dossier actif, elle affiche la référence initiale de mission définie dans
-`pages.ordinateur.reference`. La copie n’est donc pas annoncée avant son retrait.
+La machine C024 ne dévoile pas de référence de dossier à la connexion :
+les recrues ouvrent le traitement documentaire et saisissent la référence.
 
 ### Session du terminal C024 (#47)
 
@@ -222,8 +221,11 @@ commune déclenche la validation. `incident`
 regroupe les textes, la référence destructible et la carte du rapport.
 Le panneau remplace `{dossier}` par la carte des archives pour cette
 référence et `{rapport}` par le numéro de `incident.rewardCard`.
-Pour la copie traitée, le statut indique la carte à défausser à partir de la
-référence retirée et la carte à prendre via `traitement.processedCard`.
+À la première réussite de la procédure sur la copie, le statut et le panneau
+confirment le traitement et indiquent la carte à piocher via
+`traitement.processedCard`. Cette confirmation est locale à la visite en cours ;
+au retour sur l’application, le statut indique uniquement que le dossier a
+déjà été traité, sans répéter la consigne de pioche ou de défausse.
 
 Le traitement revérifie la référence et l’état avant chaque opération.
 La destruction enregistre en une écriture `dossierDestroyed: true`,

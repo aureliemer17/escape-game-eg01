@@ -91,10 +91,15 @@ for (const destroyed of [false, true]) {
     assert.equal(t.state.read().dossierStatus, "RETRIEVED");
     t.element("#retry").click();
     t.run(riviere);
+    assert.equal(t.state.read().dossierStatus, "PROCESSED");
+    assert.match(t.element("#outcome").textContent, /bien été traité.*Piochez la carte 24/);
+    assert.doesNotMatch(t.element("#outcome").textContent, /déjà|Défaussez/);
+    assert.equal(t.element("#status").textContent, t.element("#outcome").textContent);
     t.reload();
     assert.equal(t.state.read().dossierStatus, "PROCESSED");
     assert.equal(!!t.state.read().dossierDestroyed, destroyed);
-    assert.match(t.element("#status").textContent, /Défaussez la carte 52. Prenez la carte 24/);
+    assert.match(t.element("#status").textContent, /déjà été traité/);
+    assert.doesNotMatch(t.element("#status").textContent, /Piochez|Défaussez/);
     assert.equal(t.penalties, 3);
   });
 }
@@ -191,5 +196,6 @@ test("après la destruction, la copie est identifiable par sa référence compl�
   assert.equal(t.state.read().dossierReference, "S-18.2");
   assert.equal(t.state.read().dossierStatus, "PROCESSED");
   assert.equal(t.state.read().dossierDestroyed, true);
-  assert.match(t.element("#status").textContent, /Défaussez la carte 52. Prenez la carte 24/);
+  assert.match(t.element("#status").textContent, /bien été traité.*Piochez la carte 24/);
+  assert.doesNotMatch(t.element("#status").textContent, /déjà|Défaussez/);
 });

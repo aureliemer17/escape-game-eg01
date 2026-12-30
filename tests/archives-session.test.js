@@ -53,7 +53,7 @@ test("les identifiants configurés conservent leurs zéros initiaux", () => {
   assert.equal(login("0002", "091999"), true);
 });
 
-test("le terminal des recrues suit le dossier actif sans divulguer la copie", () => {
+test("le terminal des recrues ouvre le traitement sans annoncer la référence du dossier", () => {
   const { login, state, config, context } = start();
   const elements = new Map();
   function element(selector) {
@@ -70,21 +70,23 @@ test("le terminal des recrues suit le dossier actif sans divulguer la copie", ()
   context.addEventListener = (event, callback) => { context[event] = callback; };
   assert.equal(login(config.recrues.matricule, "032025"), true);
   const html = readFileSync("jeu/ordinateur.html", "utf8");
+  assert.doesNotMatch(html, /Référence d’archive à noter|id="reference"|querySelector\("#reference"\)/);
+  assert.match(html, /href="traitement.html"/);
   runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
   context.pageshow();
-  assert.equal(element("#reference").textContent, "S-18");
+  assert.equal(element("#recrues").hidden, false);
 
   state.update({ dossierDestroyed: true, dossierReference: null, dossierStatus: "NOT_RETRIEVED" });
   context.pageshow();
-  assert.equal(element("#reference").textContent, "S-18");
+  assert.equal(element("#recrues").hidden, false);
 
   state.update({ dossierReference: "S-18.2", dossierStatus: "RETRIEVED" });
   context.storage();
-  assert.equal(element("#reference").textContent, "S-18.2");
+  assert.equal(element("#recrues").hidden, false);
   context.pageshow();
-  assert.equal(element("#reference").textContent, "S-18.2");
+  assert.equal(element("#recrues").hidden, false);
 
   state.reset();
   context.storage();
-  assert.equal(element("#reference").textContent, "S-18");
+  assert.equal(element("#recrues").hidden, true);
 });
